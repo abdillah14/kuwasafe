@@ -1,0 +1,15 @@
+{
+  "name": "@kuwasafe/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Configuration schema, validation and loading for kuwasafe JS",
+  "exports": {
+    ".": "./src/index.ts",
+    "./define": "./src/define.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.0",
+    "jiti": "^2.7.0"
+  }
+}

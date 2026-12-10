@@ -1,0 +1,27 @@
+{
+  "name": "@kuwasafe/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Commander based CLI",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/runner": "*",
+    "@kuwasafe/coverage": "*",
+    "@kuwasafe/reporter": "*",
+    "@kuwasafe/generator": "*",
+    "@kuwasafe/adapter-node": "*",
+    "@kuwasafe/adapter-react": "*",
+    "@kuwasafe/adapter-vue": "*",
+    "@kuwasafe/adapter-next": "*",
+    "@kuwasafe/adapter-nest": "*",
+    "@kuwasafe/adapter-express": "*",
+    "zod": "^4.1.0",
+    "semver": "^7.7.0"
+  }
+}

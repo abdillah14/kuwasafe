@@ -1,0 +1,16 @@
+{
+  "name": "@kuwasafe/generator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source analysis and test generation engine",
+  "exports": {
+    ".": "./src/index.ts",
+    "./plan": "./src/plan.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "typescript": "~5.9.3"
+  }
+}

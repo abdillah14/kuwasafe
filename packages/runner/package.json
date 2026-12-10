@@ -1,0 +1,15 @@
+{
+  "name": "@kuwasafe/runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vitest/Jest/Playwright runner integrations",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/coverage": "*"
+  }
+}

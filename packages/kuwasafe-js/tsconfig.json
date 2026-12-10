@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@kuwasafe/config/define": ["../config/src/define.ts"],
+      "@kuwasafe/adapter-express/testing": ["../adapter-express/src/testing.ts"],
+      "@kuwasafe/adapter-nest/testing": ["../adapter-nest/src/testing.ts"],
+      "@kuwasafe/adapter-next/testing": ["../adapter-next/src/testing.ts"],
+      "@kuwasafe/adapter-node/testing": ["../adapter-node/src/testing.ts"],
+      "@kuwasafe/adapter-react/testing": ["../adapter-react/src/testing.ts"],
+      "@kuwasafe/adapter-vue/testing": ["../adapter-vue/src/testing.ts"],
+      "@kuwasafe/cli": ["../cli/src/index.ts"],
+      "@kuwasafe/config": ["../config/src/index.ts"],
+      "@kuwasafe/core": ["../core/src/index.ts"],
+      "@kuwasafe/mocking": ["../mocking/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

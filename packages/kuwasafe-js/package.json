@@ -1,0 +1,244 @@
+{
+  "name": "kuwasafe-js",
+  "version": "0.1.0",
+  "description": "Universal JavaScript and TypeScript testing toolkit: framework detection, test runner orchestration, test generation, coverage and reporting for React, Vue, Next.js, NestJS, Express and Node.js.",
+  "keywords": [
+    "testing",
+    "test",
+    "vitest",
+    "jest",
+    "coverage",
+    "test-generation",
+    "react",
+    "vue",
+    "nextjs",
+    "nestjs",
+    "express",
+    "nodejs",
+    "typescript",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "kuwasafe JS contributors",
+  "homepage": "https://github.com/kuwasafe-js/kuwasafe-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kuwasafe-js/kuwasafe-js.git",
+    "directory": "packages/kuwasafe-js"
+  },
+  "bugs": {
+    "url": "https://github.com/kuwasafe-js/kuwasafe-js/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "mocking": [
+        "./dist/mocking.d.ts"
+      ],
+      "react": [
+        "./dist/react.d.ts"
+      ],
+      "vue": [
+        "./dist/vue.d.ts"
+      ],
+      "next": [
+        "./dist/next.d.ts"
+      ],
+      "nest": [
+        "./dist/nest.d.ts"
+      ],
+      "express": [
+        "./dist/express.d.ts"
+      ],
+      "node": [
+        "./dist/node.d.ts"
+      ]
+    }
+  },
+  "bin": {
+    "kuwasafe": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./mocking": {
+      "import": {
+        "types": "./dist/mocking.d.ts",
+        "default": "./dist/mocking.js"
+      },
+      "require": {
+        "types": "./dist/mocking.d.cts",
+        "default": "./dist/mocking.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/next.d.cts",
+        "default": "./dist/next.cjs"
+      }
+    },
+    "./nest": {
+      "import": {
+        "types": "./dist/nest.d.ts",
+        "default": "./dist/nest.js"
+      },
+      "require": {
+        "types": "./dist/nest.d.cts",
+        "default": "./dist/nest.cjs"
+      }
+    },
+    "./express": {
+      "import": {
+        "types": "./dist/express.d.ts",
+        "default": "./dist/express.js"
+      },
+      "require": {
+        "types": "./dist/express.d.cts",
+        "default": "./dist/express.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node ../../scripts/sync-package-files.mjs && npm run build",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "execa": "^10.2.1",
+    "fast-glob": "^3.3.3",
+    "jiti": "^2.7.0",
+    "picocolors": "^1.1.1",
+    "semver": "^7.7.0",
+    "typescript": "~5.9.3",
+    "zod": "^4.1.0"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=10",
+    "@nestjs/testing": ">=10",
+    "@testing-library/dom": ">=10",
+    "@testing-library/react": ">=16",
+    "@testing-library/user-event": ">=14",
+    "@types/express": ">=4",
+    "@vue/test-utils": ">=2",
+    "pinia": ">=2",
+    "react": ">=18",
+    "rxjs": ">=7",
+    "vue": ">=3",
+    "vue-router": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/testing": {
+      "optional": true
+    },
+    "@testing-library/dom": {
+      "optional": true
+    },
+    "@testing-library/react": {
+      "optional": true
+    },
+    "@testing-library/user-event": {
+      "optional": true
+    },
+    "@types/express": {
+      "optional": true
+    },
+    "@vue/test-utils": {
+      "optional": true
+    },
+    "pinia": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@kuwasafe/adapter-express": "*",
+    "@kuwasafe/adapter-nest": "*",
+    "@kuwasafe/adapter-next": "*",
+    "@kuwasafe/adapter-node": "*",
+    "@kuwasafe/adapter-react": "*",
+    "@kuwasafe/adapter-vue": "*",
+    "@kuwasafe/cli": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/core": "*",
+    "@kuwasafe/coverage": "*",
+    "@kuwasafe/generator": "*",
+    "@kuwasafe/mocking": "*",
+    "@kuwasafe/reporter": "*",
+    "@kuwasafe/runner": "*"
+  }
+}

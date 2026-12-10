@@ -1,0 +1,16 @@
+{
+  "name": "jest-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An existing TypeScript project that already uses Jest. kuwasafe adds generation, coverage and reporting without replacing the Jest setup.",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.19.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.0",
+    "typescript": "~5.9.3"
+  }
+}

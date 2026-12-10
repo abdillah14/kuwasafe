@@ -1,0 +1,12 @@
+{
+  "name": "node-ts-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small TypeScript library with no tests yet. kuwasafe JS sets up and generates them.",
+  "main": "dist/index.js",
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "~5.9.3"
+  }
+}

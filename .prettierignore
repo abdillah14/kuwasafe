@@ -1,0 +1,17 @@
+node_modules
+dist
+/coverage
+.kuwasafe
+kuwasafe-report
+examples/*/node_modules
+examples/*/coverage
+examples/*/.next
+tests/fixtures
+packages/*/tests/fixtures
+package-lock.json
+CHANGELOG.md
+*.tgz
+
+.tmp-tests
+scratch
+npm-install.*

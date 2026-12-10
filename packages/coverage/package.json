@@ -1,0 +1,14 @@
+{
+  "name": "@kuwasafe/coverage",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Coverage parsing, thresholds and history",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*"
+  }
+}

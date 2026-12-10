@@ -1,0 +1,20 @@
+{
+  "name": "nest-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small NestJS 11 API (controller, service, guard, interceptor, pipe) with no tests yet.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "~5.9.3"
+  }
+}

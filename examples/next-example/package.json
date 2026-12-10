@@ -1,0 +1,21 @@
+{
+  "name": "next-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Next.js App Router project (route handlers, a client component, a server action) with no tests yet.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~5.9.3"
+  }
+}
