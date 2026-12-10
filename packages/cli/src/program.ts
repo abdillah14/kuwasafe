@@ -147,7 +147,7 @@ Examples:
   $ kuwasafe generate src/utils        Generate tests for a folder
   $ kuwasafe doctor                    Check your environment and setup
 
-Docs: https://github.com/kuwasafe-js/kuwasafe-js#readme`,
+Docs: https://github.com/abdillah14/kuwasafe#readme`,
     );
 
   const sessionFor = (command: Command) => {

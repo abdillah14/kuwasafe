@@ -4,11 +4,11 @@ Nothing in this repository publishes automatically. A release always needs a mai
 
 ## One-time setup
 
-1. **Repository URL.** `packages/kuwasafe-js/package.json` contains the placeholder
-   `https://github.com/kuwasafe-js/kuwasafe-js`. Replace `repository`, `homepage` and `bugs` with the real
-   repository (npm provenance verifies that the workflow runs in the repository named there), and update the
-   `Docs:` link in `packages/cli/src/program.ts`. `npm run verify:package` prints a warning until the
-   placeholder is gone.
+1. **Repository URL.** `repository`, `homepage` and `bugs` in `packages/kuwasafe-js/package.json`, and the
+   `Docs:` link in `packages/cli/src/program.ts`, point to `https://github.com/abdillah14/kuwasafe`. Npm
+   provenance verifies that the publishing workflow runs in the repository named there, so push this project
+   to that repository before releasing. If you move or rename the repository, update all four places.
+   `npm run verify:package` prints a warning if the old `kuwasafe-js/kuwasafe-js` placeholder URL comes back.
 2. **npm name.** Check that `kuwasafe-js` is available (`npm view kuwasafe-js`). If the name is taken,
    rename the package (and the `bin`, docs and `scripts/verify-package.mjs`), or publish under a scope
    (`@your-scope/kuwasafe-js`; scoped packages need `--access public`, already set in `publishConfig`).

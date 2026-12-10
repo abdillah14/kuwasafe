@@ -20,14 +20,14 @@
   ],
   "license": "MIT",
   "author": "kuwasafe JS contributors",
-  "homepage": "https://github.com/kuwasafe-js/kuwasafe-js#readme",
+  "homepage": "https://github.com/abdillah14/kuwasafe#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kuwasafe-js/kuwasafe-js.git",
+    "url": "git+https://github.com/abdillah14/kuwasafe.git",
     "directory": "packages/kuwasafe-js"
   },
   "bugs": {
-    "url": "https://github.com/kuwasafe-js/kuwasafe-js/issues"
+    "url": "https://github.com/abdillah14/kuwasafe/issues"
   },
   "type": "module",
   "sideEffects": false,
