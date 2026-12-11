@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "node scripts/sync-package-files.mjs && npm run build -w kuwasafe-js",
@@ -36,17 +36,17 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.0",
     "@types/express": "^5.0.6",
-    "@types/node": "^22.19.0",
+    "@types/node": "^18.19.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/semver": "^7.7.0",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.4.0",
-    "commander": "^15.1.0",
+    "commander": "^12.1.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.0",
-    "execa": "^10.2.1",
+    "execa": "^9.6.0",
     "express": "^5.3.0",
     "fast-glob": "^3.3.3",
     "globals": "^17.0.0",

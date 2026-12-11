@@ -211,6 +211,15 @@ Docs: https://github.com/abdillah14/kuwasafe#readme`,
           new Option('--retry <n>', 'retry failing tests (Vitest)').argParser(toInt(0, 10)),
         )
         .addOption(
+          new Option(
+            '--rerun-failed [n]',
+            'run failed test files again (up to n times, default 1); tests that then pass are reported as flaky',
+          )
+            .argParser(toInt(1, 5))
+            .preset(1),
+        )
+        .option('--fail-on-flaky', 'exit with a failure code when a flaky test is found')
+        .addOption(
           new Option('--timeout <ms>', 'per-test timeout in milliseconds').argParser(toInt(1)),
         )
         .option('--bail', 'stop after the first failing test file')
@@ -237,6 +246,10 @@ Docs: https://github.com/abdillah14/kuwasafe#readme`,
       changed: Boolean(options['changed']),
       sequential: Boolean(options['sequential']),
       ...(options['retry'] !== undefined ? { retry: Number(options['retry']) } : {}),
+      ...(options['rerunFailed'] !== undefined
+        ? { rerunFailed: Number(options['rerunFailed']) }
+        : {}),
+      ...(options['failOnFlaky'] ? { failOnFlaky: true } : {}),
       ...(options['timeout'] !== undefined ? { timeout: Number(options['timeout']) } : {}),
       ...(options['bail'] ? { bail: true } : {}),
       ...(options['reporter'] ? { reporters: options['reporter'] as ReportFormat[] } : {}),
@@ -348,6 +361,30 @@ Docs: https://github.com/abdillah14/kuwasafe#readme`,
       });
       if (result.terminal) ctx.out(result.terminal);
       for (const file of result.written) ctx.out(`${c.green('✔')} ${file.relPath}`);
+    });
+
+  // flaky -----------------------------------------------------------------------------------
+  program
+    .command('flaky')
+    .description('list tests that fail intermittently, from the recorded run history')
+    .addOption(
+      new Option('--window <n>', 'number of most recent runs to analyse (default 30)').argParser(
+        toInt(2, 500),
+      ),
+    )
+    .option('--fail', 'exit with a failure code when a confirmed flaky test exists')
+    .option('--json', 'print machine-readable output')
+    .action(async (_options: unknown, command: Command) => {
+      const options = command.optsWithGlobals() as CommonOptions & Record<string, unknown>;
+      const { runFlakyCommand } = await import('./flaky-command.js');
+      const session = await sessionFor(command);
+      const result = await runFlakyCommand(ctx, session, {
+        ...(options['window'] !== undefined ? { window: Number(options['window']) } : {}),
+        fail: Boolean(options['fail']),
+      });
+      if (options['json']) ctx.out(JSON.stringify(result.report, null, 2));
+      else for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
     });
 
   // doctor ----------------------------------------------------------------------------------

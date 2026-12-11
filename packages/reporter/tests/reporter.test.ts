@@ -452,6 +452,124 @@ describe('renderHtml: dashboard', () => {
   });
 });
 
+describe('flaky tests', () => {
+  const strip = (text: string): string => text.replace(/\u001B\[[0-9;]*m/g, '');
+  const flakyRun = (): TestRunResult =>
+    makeRun({
+      success: true,
+      exitCode: 0,
+      coverage: undefined,
+      stats: {
+        files: 1,
+        filesFailed: 0,
+        tests: 2,
+        passed: 2,
+        failed: 0,
+        skipped: 0,
+        todo: 0,
+        flaky: 1,
+      },
+      files: [
+        {
+          path: 'src/net.test.ts',
+          status: 'passed',
+          durationMs: 10,
+          tests: [
+            { name: 'a', fullName: 'a', status: 'passed', durationMs: 4, failureMessages: [] },
+            {
+              name: 'b',
+              fullName: 'net <b>',
+              status: 'passed',
+              durationMs: 6,
+              failureMessages: ['Error: socket hang up'],
+              flaky: { attempts: 2 },
+            },
+          ],
+        },
+      ],
+    });
+
+  it('lists flaky tests in the terminal report and says so in the final line', () => {
+    const text = strip(
+      renderTerminalReport({ schemaVersion: 1, generatedAt: '', run: flakyRun() }),
+    );
+    expect(text).toContain('Flaky tests (1 confirmed)');
+    expect(text).toContain('net <b>');
+    expect(text).toContain('passed when re-run');
+    expect(text).toContain('All tests passed, but 1 was flaky');
+  });
+
+  it('prefers the analysed flaky report, listing confirmed and suspected tests', () => {
+    const report: KuwasafeReport = {
+      schemaVersion: 1,
+      generatedAt: '',
+      run: flakyRun(),
+      flaky: {
+        window: 30,
+        runsAnalyzed: 12,
+        tests: [
+          {
+            key: 'src/net.test.ts › net <b>',
+            file: 'src/net.test.ts',
+            name: 'net <b>',
+            verdict: 'confirmed',
+            observations: 3,
+            failures: 1,
+            flips: 2,
+            lastFailure: '2025-01-01T00:05:00.000Z',
+            evidence: 'failed, then passed when re-run without any change to the code',
+          },
+          {
+            key: 'src/db.test.ts › db',
+            file: 'src/db.test.ts',
+            name: 'db',
+            verdict: 'suspected',
+            observations: 6,
+            failures: 3,
+            flips: 5,
+            lastFailure: '2025-01-01T00:09:00.000Z',
+            evidence: 'failed in 3 of the last 6 runs',
+          },
+        ],
+      },
+    };
+    const text = strip(renderTerminalReport(report));
+    expect(text).toContain('Flaky tests (1 confirmed, 1 suspected)');
+    expect(text).toContain('suspected: failed in 3 of the last 6 runs');
+    const limited = strip(renderTerminalReport(report, { maxFlaky: 1 }));
+    expect(limited).toContain('… and 1 more');
+
+    const html = renderHtml(report);
+    expect(html).toContain('<section id="flaky">');
+    expect(html).toContain('href="#flaky"');
+    expect(html).toContain('class="badge warn">2</span>');
+    expect(html).toContain('net &lt;b&gt;');
+    expect(html).not.toContain('net <b>');
+    expect(html).toContain('chip bad">confirmed');
+    expect(html).toContain('chip warn">suspected');
+    expect(html).toContain('chip warn" title="failed, then passed when re-run (attempt 2)">flaky');
+  });
+
+  it('says there are no flaky tests when there are none', () => {
+    const html = renderHtml(makeReport());
+    expect(html).toContain('<section id="flaky">');
+    expect(html).toContain('No flaky tests found');
+    expect(html).not.toContain('class="badge warn"');
+    const text = strip(renderTerminalReport(makeReport()));
+    expect(text).not.toContain('Flaky tests');
+  });
+
+  it('marks a flaky test as a flakyFailure in JUnit and keeps it a pass', () => {
+    const xml = renderJUnit({ schemaVersion: 1, generatedAt: '', run: flakyRun() });
+    expect(xml).toContain('failures="0"');
+    expect(xml).toContain('<flakyFailure message="Error: socket hang up">');
+    expect(xml).toContain('name="net &lt;b&gt;"');
+    const opens = (xml.match(/<testcase\b/g) ?? []).length;
+    const closes = (xml.match(/<\/testcase>|<testcase[^>]*\/>/g) ?? []).length;
+    expect(closes).toBe(opens);
+  });
+});
+
 describe('writeReports and last-run storage', () => {
   it('writes only the requested file formats inside the project', async () => {
     const fs = createMemoryFs({}, root);

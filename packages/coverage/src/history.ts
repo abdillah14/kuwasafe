@@ -23,21 +23,48 @@ export interface HistoryEntry {
    * and recurring failures. Absent in entries written by older versions.
    */
   failedTests?: string[];
+  /**
+   * `file › full test name` of tests that failed and then passed when re-run in this run
+   * (`kuwasafe test --rerun-failed`). Such a test is flaky by definition: same code, both outcomes.
+   */
+  flakyTests?: string[];
+  /**
+   * Fingerprint of the code that was tested (git HEAD plus a hash of uncommitted changes), when it could
+   * be determined. Two runs with the same revision tested exactly the same code.
+   */
+  revision?: string;
+  /**
+   * Test files that actually ran (had passing or failing tests). A test that is not listed as failed
+   * counts as having passed only when its file is listed here. Omitted for very large suites.
+   */
+  ranFiles?: string[];
 }
 
 /** Upper bound on remembered failing tests per run, so history.json stays small. */
 export const MAX_FAILED_TESTS_PER_ENTRY = 25;
+/** More test files than this and `ranFiles` is left out (the run then only contributes failures). */
+export const MAX_RAN_FILES_PER_ENTRY = 400;
 
 interface HistoryFile {
   version: number;
   entries: HistoryEntry[];
 }
 
+/** Facts about a run that are not part of its results. */
+export interface HistoryEntryExtras {
+  /** See {@link HistoryEntry.revision}. */
+  revision?: string;
+  /** True when only tests matching a name pattern ran. */
+  nameFiltered?: boolean;
+}
+
 /** Builds a history entry from a finished run. */
 export function entryFromRun(
   run: TestRunResult,
   coverage: CoverageSummary | undefined = run.coverage,
+  extra: HistoryEntryExtras = {},
 ): HistoryEntry {
+  const { revision, nameFiltered } = extra;
   const entry: HistoryEntry = {
     timestamp: run.startedAt,
     runner: run.runner,
@@ -58,6 +85,23 @@ export function entryFromRun(
     )
     .slice(0, MAX_FAILED_TESTS_PER_ENTRY);
   if (failedTests.length > 0) entry.failedTests = failedTests;
+  const flakyTests = run.files
+    .flatMap((file) =>
+      file.tests
+        .filter((test) => test.flaky)
+        .map((test) => `${file.path} › ${test.fullName}`.slice(0, 300)),
+    )
+    .slice(0, MAX_FAILED_TESTS_PER_ENTRY);
+  if (flakyTests.length > 0) entry.flakyTests = flakyTests;
+  const ranFiles = run.files
+    .filter((file) =>
+      file.tests.some((test) => test.status === 'passed' || test.status === 'failed'),
+    )
+    .map((file) => file.path);
+  // With a test-name filter a listed file did not necessarily run every one of its tests.
+  if (!nameFiltered && ranFiles.length > 0 && ranFiles.length <= MAX_RAN_FILES_PER_ENTRY)
+    entry.ranFiles = ranFiles;
+  if (revision) entry.revision = revision;
   if (coverage) {
     entry.coverage = {
       lines: coverage.totals.lines.pct,
@@ -77,9 +121,15 @@ function isEntry(value: unknown): value is HistoryEntry {
     typeof entry.success === 'boolean' &&
     typeof entry.tests === 'object' &&
     entry.tests !== null &&
-    (entry.failedTests === undefined ||
-      (Array.isArray(entry.failedTests) && entry.failedTests.every((t) => typeof t === 'string')))
+    isStringList(entry.failedTests) &&
+    isStringList(entry.flakyTests) &&
+    isStringList(entry.ranFiles) &&
+    (entry.revision === undefined || typeof entry.revision === 'string')
   );
+}
+
+function isStringList(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.every((t) => typeof t === 'string'));
 }
 
 /** Reads the history. A missing or corrupt file yields an empty history (it is only a convenience). */

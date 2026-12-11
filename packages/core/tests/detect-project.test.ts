@@ -18,6 +18,9 @@ import {
   resolveEnvironment,
   resolveInstalledVersion,
   resolveRunner,
+  recommendedVersionsFor,
+  RECOMMENDED_VERSIONS,
+  MIN_NODE_VERSION,
   satisfiesRange,
   scanProject,
   type FrameworkAdapter,
@@ -245,6 +248,35 @@ describe('package.json helpers', () => {
     expect(satisfiesRange('garbage', '^5.0.0')).toBe(false);
     expect(majorOf('^18.2.0')).toBe(18);
     expect(majorOf('latest')).toBeUndefined();
+  });
+
+  it('scaffolds tooling versions that run on the Node.js doing the work', () => {
+    // Current Node.js gets the newest majors, including 24 and 26.
+    for (const node of ['v22.12.0', 'v24.17.0', 'v26.0.0']) {
+      expect(recommendedVersionsFor(node).vitest).toBe(RECOMMENDED_VERSIONS.vitest);
+    }
+    // jsdom 31 fails to load before Node.js 22.22.2 / 24.15, so 22.12 keeps Vitest 5 with jsdom 27.
+    expect(recommendedVersionsFor('v22.12.0').vitest).toBe(RECOMMENDED_VERSIONS.vitest);
+    expect(recommendedVersionsFor('v22.12.0').jsdom).toBe('^27.4.0');
+    expect(recommendedVersionsFor('v22.22.2').jsdom).toBe(RECOMMENDED_VERSIONS.jsdom);
+    expect(recommendedVersionsFor('v24.14.0').jsdom).toBe('^27.4.0');
+    expect(recommendedVersionsFor('v24.15.0').jsdom).toBe(RECOMMENDED_VERSIONS.jsdom);
+    // Vitest 5 and Vite 8 do not run on Node.js 20, so it gets Vitest 4 / Vite 7.
+    expect(recommendedVersionsFor('v20.19.0').vitest).toBe('^4.1.0');
+    expect(recommendedVersionsFor('v20.19.0')['@vitejs/plugin-react']).toBe('^5.2.0');
+    // Node.js 18 (and older 20.x or 22.x) gets Vitest 2, which still supports it.
+    for (const node of ['v18.19.0', 'v18.20.8', 'v20.18.0', 'v22.11.0']) {
+      const versions = recommendedVersionsFor(node);
+      expect(versions.vitest).toBe('^2.1.9');
+      expect(versions['@vitest/coverage-v8']).toBe('^2.1.9');
+      expect(versions.jsdom).toBe('^26.1.0');
+      expect(versions['@nestjs/testing']).toBe('^10.4.0');
+    }
+    // Jest 30 supports Node.js 18.14+, so it is the same everywhere.
+    expect(recommendedVersionsFor('v18.19.0').jest).toBe(RECOMMENDED_VERSIONS.jest);
+    // Unparseable input falls back to the newest set rather than throwing.
+    expect(recommendedVersionsFor('not-a-version').vitest).toBe(RECOMMENDED_VERSIONS.vitest);
+    expect(MIN_NODE_VERSION).toBe('18.19.0');
   });
 });
 

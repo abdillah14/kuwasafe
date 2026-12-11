@@ -2,7 +2,8 @@ import path from 'node:path';
 import semver from 'semver';
 import { resolveCoverageProvider } from '@kuwasafe/coverage';
 import {
-  RECOMMENDED_VERSIONS,
+  MIN_NODE_VERSION,
+  recommendedVersionsFor,
   KUWASAFE_VERSION,
   colors as c,
   discoverTestFiles,
@@ -31,7 +32,7 @@ export interface DoctorReport {
   ok: boolean;
 }
 
-const MIN_NODE = '22.12.0';
+const MIN_NODE = MIN_NODE_VERSION;
 
 /** Verifies the environment and the project's testing setup. Read-only. */
 export async function runDoctor(ctx: CliContext, session: Session): Promise<DoctorReport> {
@@ -88,7 +89,7 @@ export async function runDoctor(ctx: CliContext, session: Session): Promise<Doct
 
   // Runner -------------------------------------------------------------------------------------
   const runnerInfo = existing[runner];
-  const recommended = RECOMMENDED_VERSIONS[runner];
+  const recommended = recommendedVersionsFor()[runner];
   if (!runnerInfo.declared && !runnerInfo.installedVersion) {
     add({
       id: 'runner',
@@ -120,6 +121,22 @@ export async function runDoctor(ctx: CliContext, session: Session): Promise<Doct
       status: 'pass',
       message: `${runner} ${runnerInfo.installedVersion}`,
     });
+  }
+
+  // The installed runner may need a newer Node.js than the one running now (for example Vitest 5 on
+  // Node.js 18). Its own `engines.node` is the authority.
+  if (runnerInfo.installedVersion) {
+    const installed = await findInstalledPackage(rootDir, runner);
+    const required = installed?.manifest.engines?.node;
+    if (required && semver.validRange(required) && !semver.satisfies(process.version, required)) {
+      add({
+        id: 'runner-node',
+        title: `${runner} supports this Node.js`,
+        status: 'fail',
+        message: `${runner} ${runnerInfo.installedVersion} requires Node.js ${required}, but this is ${process.version}`,
+        hint: `Use a supported Node.js, or install a ${runner} release that supports ${process.version} (kuwasafe init picks one automatically for a new setup).`,
+      });
+    }
   }
 
   add(

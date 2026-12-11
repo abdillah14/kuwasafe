@@ -4,7 +4,10 @@ Thanks for helping improve kuwasafe JS. By participating you agree to the [Code 
 
 ## Setup
 
-Requirements: Node.js 22.12 or newer and npm 10 or newer.
+Requirements: Node.js 22.22.2 or newer (or 24.15+) and npm 10 or newer to work on this repository (its
+build and test tooling, Vitest 5, tsup and jsdom 31, needs it). The published package itself supports Node.js 18.19 and newer, so
+runtime code must not use newer APIs than that: `@types/node` is pinned to 18 so the type checker
+flags them, and CI runs the real CLI on Node 18 and 20 (`node scripts/run-e2e.mjs --node <path-to-node>`).
 
 ```bash
 git clone <your fork>
@@ -62,6 +65,6 @@ npm run test:e2e         # installs real example projects from npm and runs the 
 
 - Keep changes focused; add or update tests and documentation.
 - Update `CHANGELOG.md` under "Unreleased".
-- `npm run validate` must pass. CI runs on Node 22 and 24 on Linux, macOS and Windows.
+- `npm run validate` must pass. CI runs the test suite on Node 22, 24 and 26 on Linux, macOS and Windows, and the example projects on Node 18 and 20 as well.
 - Safety rules are not negotiable: no telemetry, no shell strings, no writes outside the project, no
   overwriting files without explicit consent, no hardcoded secrets.

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createTempProject, runCli } from '../helpers/project';
@@ -131,6 +131,75 @@ export function parity(n: number): string {
     expect(run.code, run.stderr).toBe(0);
     expect(report.run.stats.tests).toBeGreaterThanOrEqual(1);
   }, 120_000);
+
+  it('test --rerun-failed finds flaky tests; kuwasafe flaky lists them from the history', async () => {
+    // Fails on the first attempt (leaving a marker behind) and passes on every later one.
+    const marker = path.join(project.dir, 'src', 'flaky.marker');
+    project.write(
+      'src/flaky.test.ts',
+      `import { existsSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+const marker = new URL('./flaky.marker', import.meta.url);
+it('passes only on the second attempt', () => {
+  if (!existsSync(marker)) {
+    writeFileSync(marker, '1');
+    throw new Error('first attempt fails');
+  }
+});
+`,
+    );
+    const target = 'src/flaky.test.ts';
+    try {
+      // Without re-runs the failure stands.
+      rmSync(marker, { force: true });
+      const plain = await runCli(['test', target], project.dir);
+      expect(plain.code).toBe(1);
+
+      rmSync(marker, { force: true });
+      const rerun = await runCli(['test', target, '--rerun-failed', '--json'], project.dir);
+      expect(rerun.code, rerun.stderr).toBe(0);
+      expect(rerun.stderr).toContain('Re-running 1 test file');
+      const report = JSON.parse(rerun.stdout) as {
+        run: { success: boolean; stats: { failed: number; passed: number; flaky?: number } };
+        flaky?: { tests: Array<{ name: string; verdict: string }> };
+      };
+      expect(report.run.success).toBe(true);
+      expect(report.run.stats).toMatchObject({ failed: 0, passed: 1, flaky: 1 });
+      expect(report.flaky?.tests).toMatchObject([
+        { name: 'passes only on the second attempt', verdict: 'confirmed' },
+      ]);
+
+      // The terminal report and the history agree.
+      rmSync(marker, { force: true });
+      const text = await runCli(['test', target, '--rerun-failed'], project.dir);
+      expect(text.code, text.stderr).toBe(0);
+      expect(text.stdout).toContain('Flaky tests (1 confirmed)');
+      expect(text.stdout).toContain('All tests passed, but 1 was flaky');
+      const listed = await runCli(['flaky', '--json'], project.dir);
+      expect(listed.code, listed.stderr).toBe(0);
+      expect(JSON.parse(listed.stdout)).toMatchObject({
+        tests: [{ name: 'passes only on the second attempt', verdict: 'confirmed' }],
+      });
+      expect((await runCli(['flaky', '--fail'], project.dir)).code).toBe(1);
+
+      // --fail-on-flaky turns a flaky pass into a failing exit code.
+      rmSync(marker, { force: true });
+      const strict = await runCli(
+        ['test', target, '--rerun-failed', '--fail-on-flaky'],
+        project.dir,
+      );
+      expect(strict.code).toBe(1);
+      expect(strict.stderr).toContain('flaky');
+      expect(strict.stdout).toContain('flaky');
+    } finally {
+      // Leave a plain passing file behind so later tests in this project are unaffected.
+      rmSync(marker, { force: true });
+      project.write(
+        'src/flaky.test.ts',
+        `import { expect, it } from 'vitest';\nit('is stable now', () => { expect(1).toBe(1); });\n`,
+      );
+    }
+  }, 240_000);
 
   it('coverage collects data and enforces thresholds with exit code 3', async () => {
     // The generated tests alone cover everything; add a deliberately half-tested module so 100% is unreachable.

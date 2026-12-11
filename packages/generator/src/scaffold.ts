@@ -1,11 +1,11 @@
 import type { AdapterContext, DependencySpec, ImportSpec, ProjectSnapshot } from '@kuwasafe/core';
-import { RECOMMENDED_VERSIONS } from '@kuwasafe/core';
+import { recommendedVersionsFor } from '@kuwasafe/core';
 import type { RunnerId } from '@kuwasafe/config';
 import { renderImportStatements } from './render.js';
 
 /** Dependencies every adapter needs for the chosen runner and environment. */
 export function runnerDependencies(ctx: AdapterContext): DependencySpec[] {
-  const v = RECOMMENDED_VERSIONS;
+  const v = recommendedVersionsFor();
   const deps: DependencySpec[] = [];
   if (ctx.runner === 'vitest') {
     deps.push({ name: 'vitest', range: v.vitest, reason: 'test runner' });

@@ -13,7 +13,8 @@ npx kuwasafe test --coverage
 
 Supported: **React, Vue 3, Next.js (App Router and Pages), NestJS, Express, Node.js and plain JS/TS**, with
 **Vitest** (primary) and **Jest** (Node.js/TypeScript projects, and existing Jest setups of other
-frameworks). Requires **Node.js 22.12 or newer**.
+frameworks). Runs on **Node.js 18.19 and newer** (18, 20, 22, 24, 26); see [compatibility](docs/compatibility.md)
+for what was verified on each.
 
 ## What it does
 
@@ -23,6 +24,7 @@ frameworks). Requires **Node.js 22.12 or newer**.
 | `kuwasafe generate` | Analyses source files with the TypeScript compiler and writes test files next to your code. Existing tests are never overwritten. Generated files are marked `@kuwasafe-generated` and contain `it.todo` for what cannot be inferred. |
 | `kuwasafe test`     | Runs the runner without a shell, summarises failures, supports `--watch`, `--filter`, `--changed`, `--coverage`, retries and timeouts, and maps results to exit codes.                                                                |
 | `kuwasafe coverage` | Runs tests with coverage (or analyses existing output with `--no-run`), checks line/branch/function/statement thresholds, optionally per file.                                                                                        |
+| `kuwasafe flaky`    | Lists flaky tests from the run history; `kuwasafe test --rerun-failed` finds them by re-running failures.                                                                                                                             |
 | `kuwasafe report`   | Writes a self-contained HTML dashboard (results, failures, coverage, test explorer, execution history), plus JSON and JUnit reports.                                                                                                  |
 | `kuwasafe doctor`   | Checks Node version, package.json, framework, runner, config, adapter dependencies and coverage provider.                                                                                                                             |
 | `kuwasafe detect`   | Shows detected frameworks (with confidence and evidence), language, package manager and monorepo workspaces.                                                                                                                          |
@@ -120,7 +122,7 @@ results.
 
 | Project            | Versions verified                              | Runner   |
 | ------------------ | ---------------------------------------------- | -------- |
-| Node.js TypeScript | TypeScript 5.9, Node 22/24 runtime             | Vitest 5 |
+| Node.js TypeScript | TypeScript 5.9, Node 18/20/22/24/26 runtime    | Vitest   |
 | Node.js JavaScript | ESM JavaScript                                 | Vitest 5 |
 | Node.js + Jest     | Jest 30 with ts-jest 29 (existing config kept) | Jest     |
 | Express            | Express 5                                      | Vitest 5 |

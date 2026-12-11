@@ -58,6 +58,8 @@ Runs the project's runner and summarises the result. Arguments after `--` are pa
 | `--changed`                                              | Only tests related to files changed according to git                                                               |
 | `--sequential`                                           | Run test files one at a time                                                                                       |
 | `--bail`                                                 | Stop after the first failing test file                                                                             |
+| `--rerun-failed [n]`                                     | Run failed test files again (up to `n` times, default 1, max 5); tests that then pass are reported as flaky        |
+| `--fail-on-flaky`                                        | Exit with code 1 when a test passed only on a re-run                                                               |
 | `--json`                                                 | Print the report JSON to stdout (runner output is suppressed)                                                      |
 | `--e2e`                                                  | Run Playwright tests (experimental, needs `@playwright/test`)                                                      |
 | `-u, --update-snapshots`                                 | Update snapshots                                                                                                   |
@@ -97,6 +99,18 @@ Exit code 3 means the thresholds were not met.
 Writes reports from the last run into `reporting.outputDirectory` (default `kuwasafe-report`):
 `index.html`, `report.json`, `junit.xml` (according to `reporting.formats`; `-o, --output <dir>` overrides
 the directory, which must stay inside the project).
+
+## `flaky`
+
+Lists tests that fail intermittently, from the run history in `.kuwasafe/history.json` (it runs nothing).
+`confirmed` means the same code both passed and failed the test; `suspected` means the test keeps flipping
+but the code changed in between. See [Flaky tests](coverage.md#flaky-tests) for the exact rules.
+
+| Option         | Description                                         |
+| -------------- | --------------------------------------------------- |
+| `--window <n>` | Number of most recent runs to analyse (default 30)  |
+| `--fail`       | Exit with code 1 when a confirmed flaky test exists |
+| `--json`       | Print the analysis as JSON                          |
 
 ## `doctor`
 

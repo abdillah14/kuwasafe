@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { ReportFormat } from '@kuwasafe/config';
 import {
+  analyzeFlakiness,
   appendHistory,
   assertCoverageProviderInstalled,
   computeTrend,
@@ -31,6 +32,8 @@ import {
 } from '@kuwasafe/reporter';
 import { runPlaywright, runTests, watchTests, type RunTestsOptions } from '@kuwasafe/runner';
 import { makeLogger, type CliContext } from './context.js';
+import { rerunFailures } from './rerun.js';
+import { codeRevision } from './revision.js';
 import type { Session } from './session.js';
 
 export interface TestCommandOptions {
@@ -44,6 +47,13 @@ export interface TestCommandOptions {
   changed?: boolean;
   sequential?: boolean;
   retry?: number;
+  /**
+   * Re-run the test files that had failures up to this many times and treat tests that then pass as flaky
+   * (reported, not failed). `undefined` follows `execution.rerunFailed`.
+   */
+  rerunFailed?: number;
+  /** Exit with a test-failure code when flaky tests were found, even though they passed on re-run. */
+  failOnFlaky?: boolean;
   timeout?: number;
   bail?: boolean;
   /** Report formats to produce (overrides `reporting.formats`). */
@@ -69,6 +79,7 @@ export async function buildReport(
   session: Session,
   run: TestRunResult,
   coverage?: CoverageSummary,
+  extras: { nameFiltered?: boolean } = {},
 ): Promise<KuwasafeReport> {
   const { config, rootDir } = session;
   const withCoverage: TestRunResult = coverage ? { ...run, coverage } : run;
@@ -87,9 +98,19 @@ export async function buildReport(
   }
   if (config.reporting.history) {
     try {
+      const revision = await codeRevision({
+        exec: ctx.exec,
+        fs: ctx.fs,
+        rootDir,
+        ignore: ['.kuwasafe', config.reporting.outputDirectory, config.coverage.directory],
+        ...(ctx.signal ? { signal: ctx.signal } : {}),
+      });
       const history = await appendHistory(
         rootDir,
-        entryFromRun(withCoverage),
+        entryFromRun(withCoverage, undefined, {
+          ...(revision ? { revision } : {}),
+          ...(extras.nameFiltered ? { nameFiltered: true } : {}),
+        }),
         config.reporting.historyLimit,
         ctx.fs,
       );
@@ -100,6 +121,10 @@ export async function buildReport(
       makeLogger(ctx).warn(`Could not update the run history: ${(error as Error).message}`);
     }
   }
+  // Flaky tests come from re-runs in this run and from the recorded history. Without a history the
+  // current run is all there is, which still shows tests that passed on a re-run.
+  const flaky = analyzeFlakiness(report.history ?? [entryFromRun(withCoverage)]);
+  if (flaky.tests.length > 0) report.flaky = flaky;
   return report;
 }
 
@@ -251,7 +276,39 @@ export async function runTestCommand(
       );
   }
 
-  const report = await buildReport(ctx, session, run, coverage);
+  // Flaky test detection: give every failed test file another chance, with the same code. Coverage was
+  // read above and the re-runs never collect any, so they cannot change it.
+  const rerunAttempts = options.rerunFailed ?? config.execution.rerunFailed;
+  let flakyFound = 0;
+  if (rerunAttempts > 0 && !run.success) {
+    const rerunOptions: RunTestsOptions = {
+      ...runOptions,
+      stdio: 'pipe',
+      passthrough: [
+        ...(options.passthrough ?? []),
+        runner === 'vitest' ? '--coverage.enabled=false' : '--coverage=false',
+      ],
+    };
+    delete rerunOptions.coverage;
+    delete rerunOptions.changed;
+    delete rerunOptions.updateSnapshots;
+    const outcome = await rerunFailures(
+      run,
+      rerunAttempts,
+      (files) => runTests({ ...rerunOptions, files }),
+      (progress) =>
+        logger.info(
+          `Re-running ${progress.files.length} test file${progress.files.length === 1 ? '' : 's'} with ${progress.pending} failing test${progress.pending === 1 ? '' : 's'} to look for flaky tests (attempt ${progress.attempt}/${progress.attempts})…`,
+        ),
+    );
+    flakyFound = outcome.flaky.length;
+    if (outcome.error)
+      logger.warn(`Could not re-run the failed tests: ${outcome.error}. The failures stand.`);
+  }
+
+  const report = await buildReport(ctx, session, run, coverage, {
+    nameFiltered: Boolean(options.filter),
+  });
   const formats = options.reporters ?? (config.reporting.formats as ReportFormat[]);
   await publishReport(
     ctx,
@@ -262,6 +319,18 @@ export async function runTestCommand(
   );
 
   let exitCode: number = run.success ? ExitCode.Success : ExitCode.TestFailure;
+  if (
+    exitCode === ExitCode.Success &&
+    flakyFound > 0 &&
+    (options.failOnFlaky ?? config.execution.failOnFlaky)
+  ) {
+    ctx.err(
+      c.red(
+        `${flakyFound} flaky test${flakyFound === 1 ? '' : 's'} found (they passed on re-run); failing the run because failOnFlaky is set.`,
+      ),
+    );
+    exitCode = ExitCode.TestFailure;
+  }
   if (exitCode === ExitCode.Success && report.thresholds && !report.thresholds.passed)
     exitCode = ExitCode.CoverageThreshold;
   return { exitCode, report };

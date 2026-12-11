@@ -15,7 +15,7 @@ import type {
   TestSuite,
   ImportSpec,
 } from '@kuwasafe/core';
-import { RECOMMENDED_VERSIONS } from '@kuwasafe/core';
+import { recommendedVersionsFor } from '@kuwasafe/core';
 import {
   buildFunctionSuite,
   exampleFile,
@@ -70,7 +70,7 @@ async function detect(project: ProjectSnapshot): Promise<AdapterDetection | unde
 }
 
 export function reactDependencies(ctx: AdapterContext): DependencySpec[] {
-  const v = RECOMMENDED_VERSIONS;
+  const v = recommendedVersionsFor();
   return [
     ...runnerDependencies(ctx),
     {

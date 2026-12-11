@@ -291,6 +291,16 @@ function overviewSection(report: KuwasafeReport, entries: HistoryEntry[]): strin
     card(stats.passed, 'passed', 'ok'),
     card(stats.failed, 'failed', stats.failed > 0 ? 'bad' : ''),
     card(skippedTotal, 'skipped / todo', skippedTotal > 0 ? 'warn' : ''),
+    ...((report.flaky?.tests.length ?? 0) > 0
+      ? [
+          card(
+            report.flaky?.tests.length ?? 0,
+            'flaky',
+            'warn',
+            '<a href="#flaky">see flaky tests</a>',
+          ),
+        ]
+      : []),
     card(
       stats.files,
       'files',
@@ -459,7 +469,10 @@ function fileSection(file: TestFileResult): string {
   const tests = file.tests
     .map((test) => {
       const text = test.failureMessages.join('\n').trim();
-      return `<li>${statusIcon(test.status)}<span>${escapeHtml(test.fullName)}</span><span class="dur">${escapeHtml(formatDuration(test.durationMs))}</span>${text ? `<pre>${message(text)}</pre>` : ''}</li>`;
+      const flakyChip = test.flaky
+        ? ` <span class="chip warn" title="failed, then passed when re-run (attempt ${test.flaky.attempts})">flaky</span>`
+        : '';
+      return `<li>${statusIcon(test.status)}<span>${escapeHtml(test.fullName)}${flakyChip}</span><span class="dur">${escapeHtml(formatDuration(test.durationMs))}</span>${text ? `<pre>${message(text)}</pre>` : ''}</li>`;
     })
     .join('');
   const error = file.errorMessage ? `<pre>${message(file.errorMessage)}</pre>` : '';
@@ -478,6 +491,31 @@ function testsSection(report: KuwasafeReport): string {
   return `<section id="tests"><h2>Test explorer</h2>
 <div class="controls"><input id="q" type="search" placeholder="Filter by file or test name…" aria-label="Filter test files"><select id="status" aria-label="Status"><option value="all">All statuses</option><option value="failed">Failed</option><option value="passed">Passed</option><option value="skipped">Skipped</option></select><select id="order" aria-label="Sort"><option value="status">Failed first</option><option value="path">By path</option><option value="duration">Slowest first</option><option value="tests">Most tests</option></select><button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
 <div id="files">${files.map(fileSection).join('\n')}</div></section>`;
+}
+
+function flakySection(report: KuwasafeReport): string {
+  const flaky = report.flaky;
+  if (!flaky || flaky.tests.length === 0) {
+    return `<section id="flaky"><h2>Flaky tests</h2><div class="good">✔ No flaky tests found.</div><p class="muted">kuwasafe looks for tests that failed and then passed on a re-run (<span class="mono">kuwasafe test --rerun-failed</span>) and for tests that keep flipping between passing and failing in the recorded run history.</p></section>`;
+  }
+  const rows = flaky.tests
+    .map((test) => {
+      const confirmed = test.verdict === 'confirmed';
+      const last = test.lastFailure ? when(test.lastFailure) : '–';
+      return `<tr><td><div>${escapeHtml(test.name)}</div><div class="muted mono">${escapeHtml(test.file)}</div></td><td><span class="chip ${confirmed ? 'bad' : 'warn'}">${test.verdict}</span></td><td class="num">${test.failures} / ${test.observations}</td><td>${escapeHtml(test.evidence)}</td><td class="num">${escapeHtml(last)}</td></tr>`;
+    })
+    .join('');
+  const confirmed = flaky.tests.filter((test) => test.verdict === 'confirmed').length;
+  const suspected = flaky.tests.length - confirmed;
+  const summary = [
+    confirmed > 0 ? `${confirmed} confirmed` : '',
+    suspected > 0 ? `${suspected} suspected` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return `<section id="flaky"><h2>Flaky tests <span class="chip warn">${flaky.tests.length}</span></h2>
+<p class="muted">${escapeHtml(summary)} · based on ${flaky.runsAnalyzed} recorded run${flaky.runsAnalyzed === 1 ? '' : 's'}. <strong>Confirmed</strong>: the test both failed and passed on the same code. <strong>Suspected</strong>: it keeps flipping between runs, but the code changed in between, so a real regression and fix cannot be ruled out.</p>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Verdict</th><th>Failed / observed</th><th>Evidence</th><th>Last failure (UTC)</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 /**
@@ -502,6 +540,7 @@ export function renderHtml(report: KuwasafeReport): string {
   const failedCount =
     failedTestsOf(run.files).length +
     run.files.filter((file) => file.status === 'failed' && file.tests.length === 0).length;
+  const flakyCount = report.flaky?.tests.length ?? 0;
   const pill = run.success
     ? '<span class="pill pass">All tests passed</span>'
     : '<span class="pill fail">The test run failed</span>';
@@ -510,12 +549,13 @@ export function renderHtml(report: KuwasafeReport): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body>
 <header class="hero"><div class="hero-in"><div><h1>${escapeHtml(title)}</h1><p class="sub">${escapeHtml(meta)} · ${escapeHtml(new Date(run.startedAt).toISOString())}</p></div>${pill}</div></header>
-<nav class="top" aria-label="Sections"><div class="in"><a href="#overview">Overview</a><a href="#failures">Failures${failedCount > 0 ? `<span class="badge">${failedCount}</span>` : ''}</a><a href="#coverage">Coverage</a><a href="#tests">Tests</a><a href="#history">History</a><button type="button" id="theme" aria-label="Toggle dark mode">◐ Theme</button></div></nav>
+<nav class="top" aria-label="Sections"><div class="in"><a href="#overview">Overview</a><a href="#failures">Failures${failedCount > 0 ? `<span class="badge">${failedCount}</span>` : ''}</a><a href="#coverage">Coverage</a><a href="#tests">Tests</a><a href="#flaky">Flaky${flakyCount > 0 ? `<span class="badge warn">${flakyCount}</span>` : ''}</a><a href="#history">History</a><button type="button" id="theme" aria-label="Toggle dark mode">◐ Theme</button></div></nav>
 <main>
 ${overviewSection(report, entries)}
 ${failuresSection(report)}
 ${coverageSection(report, entries)}
 ${testsSection(report)}
+${flakySection(report)}
 ${historySection(report, entries)}
 <footer>Generated by kuwasafe JS v${escapeHtml(run.kuwasafeVersion)} on ${escapeHtml(report.generatedAt)}${run.command ? ` · <span class="mono">${escapeHtml(run.command)}</span>` : ''}</footer>
 </main><script>${SCRIPT}</script></body></html>

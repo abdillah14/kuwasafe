@@ -12,7 +12,7 @@ a{color:var(--info)}main{max-width:1180px;margin:0 auto;padding:0 16px 64px}
 nav.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
 nav.top .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:4px;align-items:center;overflow-x:auto}
 nav.top a{padding:12px 12px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}nav.top a:hover{color:var(--text);border-bottom-color:var(--info)}
-nav.top .badge{display:inline-block;min-width:1.4em;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:.75rem;text-align:center}
+nav.top .badge.warn{background:var(--warn)}nav.top .badge{display:inline-block;min-width:1.4em;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:.75rem;text-align:center}
 nav.top button{margin-left:auto}
 button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{border-color:var(--info)}
 section{margin-top:32px}h2{font-size:1.2rem;margin:0 0 14px;display:flex;align-items:center;gap:10px}h3{font-size:1rem;margin:0 0 10px}

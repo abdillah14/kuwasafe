@@ -18,7 +18,8 @@ const publicEntries = {
 };
 
 const shared: Options = {
-  target: 'node22',
+  // The oldest supported runtime; esbuild rejects syntax that cannot be expressed for it.
+  target: 'node18.19',
   platform: 'node',
   sourcemap: false,
   treeshake: true,

@@ -7,7 +7,13 @@ export interface TestCaseResult {
   fullName: string;
   status: TestStatus;
   durationMs: number;
+  /** Messages of the failed attempt(s). Kept for a flaky test, which ends up `passed`. */
   failureMessages: string[];
+  /**
+   * Set by `kuwasafe test --rerun-failed` when the test failed and then passed when it was run again
+   * without any change to the code. `attempts` counts every run of the test, including the failed one.
+   */
+  flaky?: { attempts: number };
 }
 
 export interface TestFileResult {
@@ -28,6 +34,8 @@ export interface TestStats {
   failed: number;
   skipped: number;
   todo: number;
+  /** Tests that failed and then passed on a re-run. They are also counted in `passed`. */
+  flaky?: number;
 }
 
 export interface CoverageMetric {

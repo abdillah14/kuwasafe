@@ -72,10 +72,34 @@ text from your tests (names, error messages, file paths) is escaped, and ANSI co
   below 80% lines").
 - **Tests**: a test explorer grouped by file with text filter, status filter, sorting (failed first, path,
   slowest, most tests) and expand/collapse all.
+- **Flaky**: tests that pass and fail without a code change, with the evidence and the last failure (see
+  [Flaky tests](#flaky-tests)).
 - **History**: charts of tests per run, duration per run and coverage over time; new failures compared
   with the previous run, and tests that failed repeatedly in the last 10 runs; a table of recent runs.
 
 The theme toggle and the filters need JavaScript; the charts are inline SVG. History comes from
-`.kuwasafe/history.json` (see Trends). Each entry stores the names of up to 20 failed tests, which is what
+`.kuwasafe/history.json` (see Trends). Each entry stores the names of up to 25 failed tests, which is what
 feeds "new" and "recurring" failures; entries recorded by earlier versions simply have none. With
 `reporting.history: false`, or before enough runs exist, the History section says how trends build up.
+
+### Flaky tests
+
+A flaky test passes and fails on the same code. kuwasafe finds them in two ways, and says how sure it is:
+
+- **Re-runs** (`kuwasafe test --rerun-failed [n]`, or `execution.rerunFailed`): after a failing run, the
+  failed test files are run again (without coverage, up to `n` times, 1-5). A test that then passes is
+  **confirmed** flaky, the run no longer fails because of it, and the first failure message is kept in the
+  report. Tests that keep failing stay failed, and files that failed to load are never re-run. Re-runs are
+  per test file, so a file's other tests run again too; only tests that failed first are forgiven. Add
+  `--fail-on-flaky` (or `execution.failOnFlaky`) to exit with code 1 when a flaky test was found anyway.
+- **History** (`kuwasafe flaky [--window n] [--json] [--fail]`, and the dashboard's Flaky section): each run
+  records the failed tests, the test files that ran and a fingerprint of the code (git `HEAD` plus a hash
+  of uncommitted changes; it needs a git repository and uses read-only git commands). A test that both
+  passed and failed on the same fingerprint is **confirmed**. A test that keeps alternating between
+  passing and failing (at least 4 observed runs, 2 failures, 3 changes of outcome) is only **suspected**:
+  the code changed in between, so kuwasafe cannot tell flakiness from a regression and a fix. A test that
+  failed for a while and was then fixed is never reported. A run only counts as a pass for a test when its
+  file really ran (not when a name filter was used, and not when the failure list was capped).
+
+Without git, or with `reporting.history: false`, only the re-run evidence is available. A confirmed test
+stays listed until its run leaves the analysed window (30 runs by default).

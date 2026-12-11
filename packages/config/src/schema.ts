@@ -105,6 +105,13 @@ export const generatorSchema = z.strictObject({
 export const executionSchema = z.strictObject({
   parallel: z.boolean().default(true),
   retry: z.number().int().min(0).max(10).default(0),
+  /**
+   * After a run with failures, run the failed test files again up to this many times. Tests that pass
+   * on a re-run are reported as flaky instead of failing the run. 0 disables it.
+   */
+  rerunFailed: z.number().int().min(0).max(5).default(0),
+  /** Fail the run when a flaky test is found, even though it passed on a re-run. */
+  failOnFlaky: z.boolean().default(false),
   timeout: z.number().int().positive().default(10000),
   bail: z.boolean().default(false),
 });

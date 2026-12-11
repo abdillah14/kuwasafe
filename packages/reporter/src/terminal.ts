@@ -6,7 +6,12 @@ import {
   type CoverageSummary,
   type TestFileResult,
 } from '@kuwasafe/core';
-import { describeFailure, METRIC_NAMES } from '@kuwasafe/coverage';
+import {
+  describeFailure,
+  METRIC_NAMES,
+  type FlakyReport,
+  type FlakyTest,
+} from '@kuwasafe/coverage';
 import { formatPercent, signed, sparkline, type KuwasafeReport } from './types.js';
 
 export interface TerminalOptions {
@@ -18,6 +23,8 @@ export interface TerminalOptions {
   slowest?: number;
   /** Number of least-covered files to list. Default 5. */
   coverageFiles?: number;
+  /** Maximum number of flaky tests to list. Default 10. */
+  maxFlaky?: number;
 }
 
 function colorForPct(pct: number): (text: string) => string {
@@ -101,6 +108,9 @@ export function renderTerminalReport(
       );
   }
 
+  const flaky = report.flaky ?? flakyFromRun(run.files);
+  if (flaky.tests.length > 0) lines.push('', ...renderFlakyLines(flaky, options.maxFlaky ?? 10));
+
   const slowestCount = options.slowest ?? 3;
   if (slowestCount > 0) {
     const slow = run.files
@@ -130,11 +140,61 @@ export function renderTerminalReport(
       ),
     );
 
+  const flakyRun = run.stats.flaky ?? 0;
   lines.push(
     '',
-    run.success ? c.green(c.bold('✔ All tests passed')) : c.red(c.bold('✖ Test run failed')),
+    run.success
+      ? flakyRun > 0
+        ? c.yellow(
+            c.bold(
+              `✔ All tests passed, but ${flakyRun} ${flakyRun === 1 ? 'was' : 'were'} flaky (passed only on a re-run)`,
+            ),
+          )
+        : c.green(c.bold('✔ All tests passed'))
+      : c.red(c.bold('✖ Test run failed')),
   );
   return lines.join('\n');
+}
+
+/** Tests that passed only after a re-run, taken straight from a run's results. */
+function flakyFromRun(files: readonly TestFileResult[]): FlakyReport {
+  const tests: FlakyTest[] = files.flatMap((file) =>
+    file.tests
+      .filter((test) => test.flaky)
+      .map((test) => ({
+        key: `${file.path} › ${test.fullName}`,
+        file: file.path,
+        name: test.fullName,
+        verdict: 'confirmed' as const,
+        observations: 1,
+        failures: 1,
+        flips: 1,
+        lastFailure: '',
+        evidence: 'failed, then passed when re-run without any change to the code',
+      })),
+  );
+  return { window: 1, runsAnalyzed: 1, tests };
+}
+
+/** The flaky tests as lines of text: confirmed ones first, each with the reason it is flagged. */
+export function renderFlakyLines(flaky: FlakyReport, max = 10): string[] {
+  const confirmed = flaky.tests.filter((test) => test.verdict === 'confirmed').length;
+  const suspected = flaky.tests.length - confirmed;
+  const counts = [
+    confirmed > 0 ? `${confirmed} confirmed` : '',
+    suspected > 0 ? `${suspected} suspected` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const lines = [c.yellow(c.bold(`Flaky tests (${counts})`))];
+  for (const test of flaky.tests.slice(0, max)) {
+    const mark = test.verdict === 'confirmed' ? c.yellow('⚠') : c.dim('?');
+    lines.push(`${mark} ${c.bold(test.name)}${test.file ? c.dim(`  ${test.file}`) : ''}`);
+    lines.push(c.dim(`    ${test.verdict}: ${test.evidence}`));
+  }
+  if (flaky.tests.length > max)
+    lines.push(c.dim(`  … and ${flaky.tests.length - max} more (see the JSON or HTML report)`));
+  return lines;
 }
 
 interface Failure {

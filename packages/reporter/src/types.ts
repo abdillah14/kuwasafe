@@ -1,5 +1,5 @@
 import type { TestRunResult } from '@kuwasafe/core';
-import type { CoverageTrend, HistoryEntry, ThresholdResult } from '@kuwasafe/coverage';
+import type { CoverageTrend, FlakyReport, HistoryEntry, ThresholdResult } from '@kuwasafe/coverage';
 
 export const REPORT_SCHEMA_VERSION = 1;
 
@@ -13,6 +13,8 @@ export interface KuwasafeReport {
   thresholds?: ThresholdResult;
   trend?: CoverageTrend;
   history?: HistoryEntry[];
+  /** Tests found to fail intermittently (re-runs and run history). Absent when there are none. */
+  flaky?: FlakyReport;
 }
 
 const BLOCKS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];

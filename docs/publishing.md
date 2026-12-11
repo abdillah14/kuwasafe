@@ -44,8 +44,7 @@ git push origin main --tags
 ```
 
 The `Release` workflow checks that the tag equals the package version, runs typecheck, lint, formatting,
-tests with coverage thresholds, build and package verification on Ubuntu, Windows and macOS with Node 22 and
-24, runs the end-to-end example projects, and then waits for a reviewer to approve the `npm-release`
+tests with coverage thresholds, build and package verification on Ubuntu, Windows and macOS with Node 22, 24 and 26, runs the end-to-end example projects (also with the CLI running on Node 18.19 and 20.19), and then waits for a reviewer to approve the `npm-release`
 environment before running
 
 ```bash

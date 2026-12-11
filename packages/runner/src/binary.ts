@@ -28,6 +28,7 @@ const BIN_NAME: Record<RunnerPackage, string> = {
 interface PackageManifest {
   version?: string;
   bin?: string | Record<string, string>;
+  engines?: { node?: string };
 }
 
 /** Walks up from `rootDir` looking for `node_modules/<name>`, the same way Node resolves packages. */

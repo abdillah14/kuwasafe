@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- Node.js **22.12 or newer** (checked by `kuwasafe doctor`).
+- Node.js **18.19 or newer** (checked by `kuwasafe doctor`). The test runner that `init` installs depends
+  on your Node.js: Vitest 5 on 22.12+, Vitest 4 on 20.19+, Vitest 2 on older releases (Jest 30 everywhere).
 - A project with a `package.json`. kuwasafe works with npm, pnpm and Yarn projects and detects the package
   manager from the lockfile.
 

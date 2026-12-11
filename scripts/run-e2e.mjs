@@ -20,10 +20,12 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import semver from 'semver';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -32,26 +34,66 @@ const flagValue = (name) => {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
 };
-const selected = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--tarball');
+const selected = args.filter(
+  (arg, i) => !arg.startsWith('--') && !['--tarball', '--node'].includes(args[i - 1]),
+);
 const verbose = flag('--verbose');
 
-/** What each example must demonstrate. */
+/**
+ * What each example must demonstrate.
+ *
+ * `minNode` is the oldest Node.js the example's own framework supports (Next.js 16 and NestJS 11 need
+ * Node.js 20), and `legacyDevDependencies` replaces dev dependencies that need Node.js 22.12 (Vite 8)
+ * when the CLI is verified on an older release, exactly as a project on that release would declare them.
+ */
 const EXAMPLES = {
   'node-ts-example': { framework: 'node', runner: 'vitest', generate: ['src'], minTests: 10 },
   'node-js-example': { framework: 'node', runner: 'vitest', generate: ['src'], minTests: 6 },
   'express-example': { framework: 'express', runner: 'vitest', generate: ['src'], minTests: 6 },
-  'react-example': { framework: 'react', runner: 'vitest', generate: ['src'], minTests: 6 },
+  'react-example': {
+    framework: 'react',
+    runner: 'vitest',
+    generate: ['src'],
+    minTests: 6,
+    legacyDevDependencies: { vite: '^5.4.0', '@vitejs/plugin-react': '^4.3.4' },
+  },
   'react18-example': { framework: 'react', runner: 'vitest', generate: ['src'], minTests: 4 },
-  'vue-example': { framework: 'vue', runner: 'vitest', generate: ['src'], minTests: 6 },
+  'vue-example': {
+    framework: 'vue',
+    runner: 'vitest',
+    generate: ['src'],
+    minTests: 6,
+    legacyDevDependencies: { vite: '^5.4.0', '@vitejs/plugin-vue': '^5.2.0' },
+  },
   'next-example': {
     framework: 'next',
     runner: 'vitest',
     generate: ['app', 'lib', 'components'],
     minTests: 4,
+    minNode: '20.9.0',
   },
-  'nest-example': { framework: 'nest', runner: 'vitest', generate: ['src'], minTests: 6 },
+  'nest-example': {
+    framework: 'nest',
+    runner: 'vitest',
+    generate: ['src'],
+    minTests: 6,
+    minNode: '20.0.0',
+  },
   'jest-example': { framework: 'node', runner: 'jest', generate: ['src'], minTests: 4 },
 };
+
+/**
+ * The Node.js that runs the kuwasafe CLI (and, through it, the test runner). Defaults to the current one;
+ * `--node <path-to-node>` checks another release, for example the oldest supported one. npm itself
+ * always runs on the current Node.js.
+ */
+const cliNode = flagValue('--node') ?? process.execPath;
+const cliNodeVersion = spawnSync(cliNode, ['--version'], { encoding: 'utf8' }).stdout?.trim();
+if (!cliNodeVersion) {
+  process.stderr.write(`Cannot run "${cliNode}" --version\n`);
+  process.exit(1);
+}
+const legacyNode = !semver.gte(cliNodeVersion, '22.12.0');
 
 const npmCli = process.env.npm_execpath?.endsWith('.js')
   ? process.env.npm_execpath
@@ -120,7 +162,10 @@ if (!tarball) {
     readdirSync(packDir).find((file) => file.endsWith('.tgz')),
   );
 }
-log(`Using ${tarball}\n`);
+log(`Using ${tarball}`);
+log(
+  `kuwasafe runs on Node.js ${cliNodeVersion}${legacyNode ? ' (tooling versions for older Node.js)' : ''}\n`,
+);
 
 // 2. Per example ------------------------------------------------------------------------------------------------
 const names = (selected.length > 0 ? selected : Object.keys(EXAMPLES)).filter((name) => {
@@ -139,18 +184,32 @@ for (const name of names) {
     });
     continue;
   }
+  if (expectation.minNode && !semver.gte(cliNodeVersion, expectation.minNode)) {
+    log(
+      `== ${name}\n  SKIP  needs Node.js ${expectation.minNode} or newer (framework requirement)\n`,
+    );
+    continue;
+  }
   const dir = path.join(work, name);
   cpSync(source, dir, {
     recursive: true,
     filter: (file) => !/node_modules|[\\/]dist$|[\\/]coverage$|\.next/.test(file),
   });
+  if (legacyNode && expectation.legacyDevDependencies) {
+    const manifestPath = path.join(dir, 'package.json');
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    manifest.devDependencies = {
+      ...manifest.devDependencies,
+      ...expectation.legacyDevDependencies,
+    };
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
   const steps = [];
   const cli = (cliArgs, options = {}) =>
-    exec(
-      process.execPath,
-      [path.join(dir, 'node_modules', 'kuwasafe-js', 'dist', 'bin.js'), ...cliArgs],
-      { cwd: dir, ...options },
-    );
+    exec(cliNode, [path.join(dir, 'node_modules', 'kuwasafe-js', 'dist', 'bin.js'), ...cliArgs], {
+      cwd: dir,
+      ...options,
+    });
   const step = (title, run) => {
     const started = Date.now();
     let outcome;
@@ -257,9 +316,13 @@ for (const name of names) {
           stats.failed === 0 &&
           stats.passed >= expectation.minTests &&
           report.run.runner === expectation.runner;
+        const failedTests = (report.run.files ?? [])
+          .flatMap((file) => file.tests ?? [])
+          .filter((t) => t.status === 'failed')
+          .map((t) => `${t.fullName}: ${String(t.failureMessages?.[0] ?? '').split('\n')[0]}`);
         return {
           ok,
-          detail: `exit ${test.status}; ${JSON.stringify(stats)}\n${tail({ stdout: '', stderr: test.stderr }, 60)}`,
+          detail: `exit ${test.status}; ${JSON.stringify(stats)}\n${failedTests.join('\n')}\n${tail({ stdout: '', stderr: test.stderr }, 60)}`,
         };
       });
 

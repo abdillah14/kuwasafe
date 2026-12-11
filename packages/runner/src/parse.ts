@@ -128,6 +128,7 @@ export function computeStats(files: readonly TestFileResult[]): TestStats {
     for (const test of file.tests) {
       stats.tests += 1;
       stats[test.status] += 1;
+      if (test.flaky) stats.flaky = (stats.flaky ?? 0) + 1;
     }
   }
   return stats;

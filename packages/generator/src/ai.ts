@@ -92,6 +92,23 @@ export function extractCode(text: string): string {
   return (fenced?.[1] ?? text).trim();
 }
 
+/**
+ * Aborts when any of the given signals aborts. `AbortSignal.any` needs Node 20.3, and kuwasafe supports
+ * Node 18.19+, so the combination is done by hand. The listeners are `once` and the combined controller
+ * is short lived (one request), so nothing accumulates.
+ */
+export function anySignal(signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) {
+      controller.abort(signal.reason);
+      break;
+    }
+    signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
+  }
+  return controller.signal;
+}
+
 export function createOpenAiCompatibleProvider(options: OpenAiCompatibleOptions): AiProvider {
   const endpoint = assertSafeEndpoint(options.baseUrl);
   const url = `${endpoint.toString().replace(/\/+$/, '')}/chat/completions`;
@@ -100,7 +117,7 @@ export function createOpenAiCompatibleProvider(options: OpenAiCompatibleOptions)
     name: 'openai-compatible',
     async complete(request, signal) {
       const timeout = AbortSignal.timeout(options.timeoutMs);
-      const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+      const combined = signal ? anySignal([signal, timeout]) : timeout;
       let response;
       try {
         response = await doFetch(url, {

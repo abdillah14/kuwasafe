@@ -16,7 +16,7 @@ import type {
   TestPlan,
   TestSuite,
 } from '@kuwasafe/core';
-import { RECOMMENDED_VERSIONS } from '@kuwasafe/core';
+import { recommendedVersionsFor } from '@kuwasafe/core';
 import {
   buildFunctionSuite,
   exampleFile,
@@ -66,7 +66,7 @@ async function detect(project: ProjectSnapshot): Promise<AdapterDetection | unde
 }
 
 function dependencies(ctx: AdapterContext): DependencySpec[] {
-  const v = RECOMMENDED_VERSIONS;
+  const v = recommendedVersionsFor();
   const deps: DependencySpec[] = [
     ...runnerDependencies(ctx),
     {

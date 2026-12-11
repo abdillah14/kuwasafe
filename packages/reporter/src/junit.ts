@@ -26,6 +26,12 @@ function suiteXml(file: TestFileResult): string {
     const name = escapeXml(test.fullName);
     const classname = escapeXml(file.path);
     const open = `    <testcase classname="${classname}" name="${name}" time="${seconds(test.durationMs)}"`;
+    if (test.status === 'passed' && test.flaky) {
+      // The surefire convention for a test that failed and then passed: CI systems show it as flaky.
+      const message = test.failureMessages.join('\n');
+      const firstLine = message.split('\n')[0] ?? 'failed';
+      return `${open}>\n      <flakyFailure message="${escapeXml(firstLine)}">${escapeXml(message)}</flakyFailure>\n    </testcase>`;
+    }
     if (test.status === 'passed') return `${open}/>`;
     if (test.status === 'failed') {
       const message = test.failureMessages.join('\n');

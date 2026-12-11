@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "commander": "^15.1.0",
+    "commander": "^12.1.0",
     "@kuwasafe/core": "*",
     "@kuwasafe/config": "*",
     "@kuwasafe/runner": "*",

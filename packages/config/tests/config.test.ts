@@ -34,6 +34,17 @@ describe('parseConfig', () => {
     expect(config.generator.edgeCases).toBe(true);
     expect(parseConfig({ generator: { edgeCases: false } }).generator.edgeCases).toBe(false);
     expect(config.execution.retry).toBe(0);
+    expect(config.execution.rerunFailed).toBe(0);
+    expect(config.execution.failOnFlaky).toBe(false);
+  });
+
+  it('validates the flaky test settings', () => {
+    const config = parseConfig({ execution: { rerunFailed: 2, failOnFlaky: true } });
+    expect(config.execution.rerunFailed).toBe(2);
+    expect(config.execution.failOnFlaky).toBe(true);
+    expect(() => parseConfig({ execution: { rerunFailed: 6 } })).toThrow();
+    expect(() => parseConfig({ execution: { rerunFailed: -1 } })).toThrow();
+    expect(() => parseConfig({ execution: { rerunFailed: 1.5 } })).toThrow();
   });
 
   it('accepts the documented example configuration', () => {

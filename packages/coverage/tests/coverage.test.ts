@@ -251,6 +251,7 @@ describe('history', () => {
     };
     const entry = entryFromRun(failing);
     expect(entry.failedTests).toHaveLength(20);
+    expect(entry.ranFiles).toEqual(['src/a.test.ts']);
     expect(entry.failedTests?.[0]).toBe('src/a.test.ts › suite t0');
     expect(entryFromRun(run(50)).failedTests).toBeUndefined();
 

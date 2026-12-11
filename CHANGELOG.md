@@ -4,9 +4,14 @@ All notable changes to `kuwasafe-js` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-11
 
-First release candidate.
+Supports Node.js 18.19 and newer (0.1.0 required 22.12), adds smart test generation, the HTML dashboard and
+flaky test detection. Everything below that is not in 0.1.0 was added since it.
+
+## [0.1.0] - 2026-12-10
+
+First release.
 
 ### Added
 
@@ -28,13 +33,29 @@ First release candidate.
 - Coverage thresholds (lines, branches, functions, statements, per file) evaluated by kuwasafe, with
   text, HTML, JSON, JSON summary and LCOV reporters.
 - Reports: terminal, HTML, JSON, JUnit and a local run history with coverage trends.
+- Node.js 18.19 and newer (18, 20, 22, 24, 26). The runtime dependencies (`commander` 12, `execa` 9) and
+  build target are Node 18 compatible, `AbortSignal.any` is no longer used, `kuwasafe` prints a clear
+  message on unsupported Node.js, and `kuwasafe init` scaffolds tooling versions that run on the Node.js
+  in use (Vitest 5, 4 or 2, matching jsdom, Vite plugins and Nest testing). `doctor` fails when the
+  installed runner does not support the current Node.js. `scripts/run-e2e.mjs --node <path>` runs the
+  example projects with the CLI on another Node.js, and CI does so on 18 and 20.
 - Smart test generation: statically derived edge cases (exact return values per branch, thrown errors with
   type and message, `null` dereferences, boundaries, invalid inputs, determinism) without executing user
   code. `generate --verify` runs the generated tests and demotes failing ones to `it.todo`;
   `--no-edge-cases` / `generator.edgeCases` turn the proposals off.
 - Universal HTML dashboard: self-contained, light/dark, with overview, failures, coverage gauges and
   per-file table, filterable test explorer and execution history (tests, duration and coverage charts,
-  new and recurring failures). History entries now record up to 20 failed test names.
+  new and recurring failures). History entries now record up to 25 failed test names.
+- Flaky test detection. `kuwasafe test --rerun-failed [n]` (or `execution.rerunFailed`) runs the failed test
+  files again, without coverage, up to `n` times (1-5); a test that then passes is reported as flaky
+  ("confirmed": same code, both outcomes) instead of failing the run, and `--fail-on-flaky` /
+  `execution.failOnFlaky` makes such a run exit with code 1. From the run history, `kuwasafe flaky
+  [--window n] [--json] [--fail]` also lists tests that passed and failed on the same git revision
+  ("confirmed") or keep alternating between passing and failing across changing code ("suspected", a
+  heuristic). Flaky tests appear in the terminal report, a new Flaky section of the HTML dashboard, the
+  JSON report and as `<flakyFailure>` in JUnit. History entries now also record the re-run flaky tests, the
+  test files that ran and a fingerprint of the tested code (git HEAD plus a hash of uncommitted changes;
+  read-only git commands, never a shell).
 - Helper subpaths: `kuwasafe-js/mocking`, `/react`, `/vue`, `/next`, `/nest`, `/express`, `/node`.
 - ESM and CommonJS builds with bundled type declarations and a `typesVersions` map for classic TypeScript
   resolution.

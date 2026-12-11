@@ -53,12 +53,14 @@ installed `@playwright/test` (experimental) and does not need this switch.
 
 ### `execution`
 
-| Key        | Default | Description                                           |
-| ---------- | ------- | ----------------------------------------------------- |
-| `parallel` | `true`  | Run test files in parallel (`--sequential` overrides) |
-| `retry`    | `0`     | Retry failed tests 0-10 times                         |
-| `timeout`  | `10000` | Per-test timeout in milliseconds                      |
-| `bail`     | `false` | Stop after the first failing file                     |
+| Key           | Default | Description                                                                             |
+| ------------- | ------- | --------------------------------------------------------------------------------------- |
+| `parallel`    | `true`  | Run test files in parallel (`--sequential` overrides)                                   |
+| `retry`       | `0`     | Retry failed tests 0-10 times (done by the runner; retried passes are not marked flaky) |
+| `rerunFailed` | `0`     | Re-run failed test files 0-5 times; tests that then pass are reported as flaky          |
+| `failOnFlaky` | `false` | Exit with code 1 when a test passed only on a re-run                                    |
+| `timeout`     | `10000` | Per-test timeout in milliseconds                                                        |
+| `bail`        | `false` | Stop after the first failing file                                                       |
 
 ### `coverage`
 
