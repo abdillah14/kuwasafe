@@ -21,6 +21,13 @@
     "@kuwasafe/adapter-next": "*",
     "@kuwasafe/adapter-nest": "*",
     "@kuwasafe/adapter-express": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-scanner": "*",
+    "@kuwasafe/security-report": "*",
+    "@kuwasafe/security-rules": "*",
+    "@kuwasafe/security-fixes": "*",
+    "@kuwasafe/security-dast": "*",
+    "@kuwasafe/security-ai": "*",
     "zod": "^4.1.0",
     "semver": "^7.7.0"
   }

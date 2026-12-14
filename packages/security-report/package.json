@@ -1,0 +1,17 @@
+{
+  "name": "@kuwasafe/security-report",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Terminal, JSON, HTML, SARIF and JUnit security reports and trends",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-compliance": "*",
+    "@kuwasafe/security-rules": "*"
+  }
+}

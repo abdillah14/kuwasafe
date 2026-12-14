@@ -34,6 +34,7 @@ import { runPlaywright, runTests, watchTests, type RunTestsOptions } from '@kuwa
 import { makeLogger, type CliContext } from './context.js';
 import { rerunFailures } from './rerun.js';
 import { codeRevision } from './revision.js';
+import { loadSecurityDashboard } from './security-summary.js';
 import type { Session } from './session.js';
 
 export interface TestCommandOptions {
@@ -125,6 +126,8 @@ export async function buildReport(
   // current run is all there is, which still shows tests that passed on a re-run.
   const flaky = analyzeFlakiness(report.history ?? [entryFromRun(withCoverage)]);
   if (flaky.tests.length > 0) report.flaky = flaky;
+  const security = await loadSecurityDashboard(ctx.fs, rootDir, config.security.reporting.output);
+  if (security) report.security = security;
   return report;
 }
 

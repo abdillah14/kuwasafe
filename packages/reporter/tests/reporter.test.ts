@@ -303,6 +303,35 @@ describe('renderHtml: dashboard', () => {
     expect(html).toContain('aria-label="Test results per run"');
     expect(html).toContain('id="covtable"');
     expect(html).toContain('Slowest tests');
+    expect(html).toContain('<section id="security">');
+    expect(html).toContain('href="#security"');
+  });
+
+  it('merges the last security scan into the test dashboard', () => {
+    const html = renderHtml({
+      ...makeReport(),
+      security: {
+        startedAt: '2026-12-14T00:00:00.000Z',
+        filesScanned: 4,
+        counts: { critical: 0, high: 1, medium: 0, low: 0, info: 0 },
+        findings: [
+          {
+            id: 'SEC-1',
+            ruleId: 'sast.eval',
+            title: 'eval',
+            severity: 'high',
+            kind: 'potential',
+            file: 'src/a.ts',
+            line: 3,
+          },
+        ],
+        scanners: [{ id: 'sast', status: 'completed', findingCount: 1 }],
+        htmlPath: '.kuwasafe/security/index.html',
+      },
+    });
+    expect(html).toContain('sast.eval');
+    expect(html).toContain('src/a.ts:3');
+    expect(html).toContain('.kuwasafe/security/index.html');
   });
 
   it('shows each failed test with its message, and files that could not run', () => {

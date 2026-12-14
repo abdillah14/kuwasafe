@@ -140,6 +140,15 @@ export function renderTerminalReport(
       ),
     );
 
+  if (report.security) {
+    const sec = report.security;
+    lines.push(
+      '',
+      c.bold('Security'),
+      `  ${sec.findings.length} finding(s) · critical ${sec.counts['critical'] ?? 0} · high ${sec.counts['high'] ?? 0} · ${sec.filesScanned} files`,
+    );
+  }
+
   const flakyRun = run.stats.flaky ?? 0;
   lines.push(
     '',

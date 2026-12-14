@@ -98,7 +98,27 @@ Exit code 3 means the thresholds were not met.
 
 Writes reports from the last run into `reporting.outputDirectory` (default `kuwasafe-report`):
 `index.html`, `report.json`, `junit.xml` (according to `reporting.formats`; `-o, --output <dir>` overrides
-the directory, which must stay inside the project).
+the directory, which must stay inside the project). When a security scan has already been written, the
+HTML dashboard includes a Security section from that last scan.
+
+## `security`
+
+Runs the Security Intelligence Engine (SAST, secrets, dependencies, configuration, API/auth, optional DAST).
+See [security.md](security.md) for scanners, authorization rules, remediation and limitations.
+
+| Subcommand / option                                                               | Description                                          |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `scan` / `sast` / `secrets` / `dependencies` / `config` / `api` / `auth` / `dast` | Run all or one scanner profile                       |
+| `scan --all`                                                                      | Force every non-DAST scanner for this run            |
+| `rules`                                                                           | List rule catalog (`--json`, `--scanner`)            |
+| `report`                                                                          | Re-render the last scan                              |
+| `fix` / `verify`                                                                  | Explain / preview / apply supported fixes; re-scan   |
+| `explain`                                                                         | Optional AI explanations of the last scan            |
+| `baseline`                                                                        | Write findings to the baseline file (`--yes`)        |
+| `doctor`                                                                          | Check security configuration                         |
+| `--fail-on`, `--format`, `--offline`, `--approve-remote`                          | CI gate, report formats, offline deps, DAST approval |
+
+Exit code `5` means the severity gate failed; `6` means a scanner failed.
 
 ## `flaky`
 

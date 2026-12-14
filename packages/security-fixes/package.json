@@ -1,0 +1,17 @@
+{
+  "name": "@kuwasafe/security-fixes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remediation: explain, patch preview, approved apply, rollback, verify",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-sast": "*",
+    "@kuwasafe/security-scanner": "*",
+    "typescript": "~5.9.3"
+  }
+}

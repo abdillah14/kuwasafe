@@ -15,6 +15,27 @@ export interface KuwasafeReport {
   history?: HistoryEntry[];
   /** Tests found to fail intermittently (re-runs and run history). Absent when there are none. */
   flaky?: FlakyReport;
+  /** Latest security scan, when one exists, so the test dashboard can show both results. */
+  security?: SecurityDashboard;
+}
+
+export interface SecurityDashboardFinding {
+  id: string;
+  ruleId: string;
+  title: string;
+  severity: string;
+  kind: string;
+  file?: string;
+  line?: number;
+}
+
+export interface SecurityDashboard {
+  startedAt: string;
+  filesScanned: number;
+  counts: Record<string, number>;
+  findings: SecurityDashboardFinding[];
+  scanners: Array<{ id: string; status: string; findingCount: number }>;
+  htmlPath?: string;
 }
 
 const BLOCKS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];

@@ -34,6 +34,16 @@ designed so that its own behaviour is predictable and bounded:
 - **Config files are code.** `kuwasafe.config.ts/js` is executed when loaded. Only run kuwasafe in
   projects you trust, exactly as you would for `vitest.config.ts`.
 - **Supply chain.** Releases are published from CI with npm provenance. Run `npm audit signatures` to verify.
+- **Security scans.** Static scanners read files only. Dependency lookups send package names and versions
+  to OSV, the npm registry and (when enabled) the GitHub Advisory Database, never source code. Secret
+  values are redacted in reports.
+- **DAST.** Dynamic checks run only against explicitly configured targets. Loopback is allowed; remote hosts
+  need `allowRemote` and `--approve-remote`. Only non-destructive GET/HEAD probes are sent.
+- **Fixes.** Auto-fix never runs during scan. Applying a patch requires `--yes`. kuwasafe does not rewrite
+  authentication or authorization logic. Dependency upgrades run the project's package manager so lockfiles
+  are refreshed by that tool, not by hand-editing.
+- **Tests are not a sandbox.** `security.remediation.runTestsAfterFix` runs the project's own test script,
+  which executes project code with the current user's permissions.
 
 ## Out of scope
 

@@ -1,0 +1,14 @@
+{
+  "name": "@kuwasafe/security-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Configuration and environment security analysis",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@kuwasafe/security-integrations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional integrations: Semgrep, Gitleaks, OWASP ZAP report import",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-dast": "*"
+  }
+}

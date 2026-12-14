@@ -1,0 +1,14 @@
+{
+  "name": "@kuwasafe/security-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Security engine contracts: findings, severity, suppression, baseline, orchestration",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*"
+  }
+}

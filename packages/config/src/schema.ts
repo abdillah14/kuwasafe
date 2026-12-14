@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { securitySchema } from './security-schema.js';
 
 /** Framework identifiers that ship with kuwasafe JS. Third-party adapters may register more. */
 export const KNOWN_FRAMEWORKS = [
@@ -145,6 +146,7 @@ export const configSchema = z.strictObject({
   coverage: coverageSchema.prefault({}),
   generator: generatorSchema.prefault({}),
   reporting: reportingSchema.prefault({}),
+  security: securitySchema.prefault({}),
 });
 
 /** Fully resolved configuration with every default applied. */

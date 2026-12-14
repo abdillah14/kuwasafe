@@ -518,8 +518,46 @@ function flakySection(report: KuwasafeReport): string {
 <div class="table-wrap"><table><thead><tr><th>Test</th><th>Verdict</th><th>Failed / observed</th><th>Evidence</th><th>Last failure (UTC)</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
+function securitySection(report: KuwasafeReport): string {
+  const security = report.security;
+  if (!security) {
+    return `<section id="security"><h2>Security</h2><p class="muted">No security scan is attached to this report. Run <span class="mono">kuwasafe security scan</span> and re-render with <span class="mono">kuwasafe report</span>.</p></section>`;
+  }
+  const counts = ['critical', 'high', 'medium', 'low', 'info']
+    .map(
+      (severity) =>
+        `<div class="card"><div class="n">${escapeHtml(String(security.counts[severity] ?? 0))}</div><div class="l">${escapeHtml(severity)}</div></div>`,
+    )
+    .join('');
+  const rows = security.findings
+    .slice(0, 80)
+    .map((finding) => {
+      const loc = finding.file
+        ? `${escapeHtml(finding.file)}${finding.line ? `:${finding.line}` : ''}`
+        : '–';
+      return `<tr><td><span class="chip ${finding.severity === 'critical' || finding.severity === 'high' ? 'bad' : finding.severity === 'medium' ? 'warn' : ''}">${escapeHtml(finding.severity)}</span></td><td><div>${escapeHtml(finding.title)}</div><div class="muted mono">${escapeHtml(finding.ruleId)} · ${escapeHtml(finding.kind)}</div></td><td class="mono">${loc}</td></tr>`;
+    })
+    .join('');
+  const scanners = security.scanners
+    .map(
+      (scanner) =>
+        `<li><strong>${escapeHtml(scanner.id)}</strong> — ${escapeHtml(scanner.status)} · ${scanner.findingCount} finding(s)</li>`,
+    )
+    .join('');
+  return `<section id="security"><h2>Security</h2>
+<p class="muted">Last scan ${escapeHtml(security.startedAt)} · ${security.filesScanned} files. Findings stay labeled by kind; potential and manual-review items are not confirmed exploits.${security.htmlPath ? ` Full security dashboard: <span class="mono">${escapeHtml(security.htmlPath)}</span>.` : ''}</p>
+<div class="cards">${counts}</div>
+<ul>${scanners || '<li class="muted">No scanner summary.</li>'}</ul>
+${
+  security.findings.length === 0
+    ? '<p class="muted">No active security findings in the last scan.</p>'
+    : `<div class="table-wrap"><table><thead><tr><th>Severity</th><th>Finding</th><th>Location</th></tr></thead><tbody>${rows}</tbody></table></div>`
+}
+</section>`;
+}
+
 /**
- * Self-contained, responsive dashboard (overview, failures, coverage, test explorer, execution history).
+ * Self-contained, responsive dashboard (overview, failures, coverage, test explorer, security, execution history).
  * No external resources are loaded, a strict CSP is set, and the page is fully readable without JavaScript.
  */
 export function renderHtml(report: KuwasafeReport): string {
@@ -541,6 +579,7 @@ export function renderHtml(report: KuwasafeReport): string {
     failedTestsOf(run.files).length +
     run.files.filter((file) => file.status === 'failed' && file.tests.length === 0).length;
   const flakyCount = report.flaky?.tests.length ?? 0;
+  const securityCount = report.security?.findings.length ?? 0;
   const pill = run.success
     ? '<span class="pill pass">All tests passed</span>'
     : '<span class="pill fail">The test run failed</span>';
@@ -549,13 +588,14 @@ export function renderHtml(report: KuwasafeReport): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body>
 <header class="hero"><div class="hero-in"><div><h1>${escapeHtml(title)}</h1><p class="sub">${escapeHtml(meta)} · ${escapeHtml(new Date(run.startedAt).toISOString())}</p></div>${pill}</div></header>
-<nav class="top" aria-label="Sections"><div class="in"><a href="#overview">Overview</a><a href="#failures">Failures${failedCount > 0 ? `<span class="badge">${failedCount}</span>` : ''}</a><a href="#coverage">Coverage</a><a href="#tests">Tests</a><a href="#flaky">Flaky${flakyCount > 0 ? `<span class="badge warn">${flakyCount}</span>` : ''}</a><a href="#history">History</a><button type="button" id="theme" aria-label="Toggle dark mode">◐ Theme</button></div></nav>
+<nav class="top" aria-label="Sections"><div class="in"><a href="#overview">Overview</a><a href="#failures">Failures${failedCount > 0 ? `<span class="badge">${failedCount}</span>` : ''}</a><a href="#coverage">Coverage</a><a href="#tests">Tests</a><a href="#flaky">Flaky${flakyCount > 0 ? `<span class="badge warn">${flakyCount}</span>` : ''}</a><a href="#security">Security${securityCount > 0 ? `<span class="badge">${securityCount}</span>` : ''}</a><a href="#history">History</a><button type="button" id="theme" aria-label="Toggle dark mode">◐ Theme</button></div></nav>
 <main>
 ${overviewSection(report, entries)}
 ${failuresSection(report)}
 ${coverageSection(report, entries)}
 ${testsSection(report)}
 ${flakySection(report)}
+${securitySection(report)}
 ${historySection(report, entries)}
 <footer>Generated by kuwasafe JS v${escapeHtml(run.kuwasafeVersion)} on ${escapeHtml(report.generatedAt)}${run.command ? ` · <span class="mono">${escapeHtml(run.command)}</span>` : ''}</footer>
 </main><script>${SCRIPT}</script></body></html>

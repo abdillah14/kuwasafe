@@ -116,6 +116,23 @@ error messages. URLs containing credentials are rejected.
 | `history`         | `true`              | Record runs in `.kuwasafe/history.json` for trends |
 | `historyLimit`    | `50`                | Entries kept (1-500)                               |
 
+### `security`
+
+Security scanning is configured under `security`. DAST stays off until `security.dast.enabled` is true and
+targets are listed. See [security.md](security.md) for the full reference.
+
+| Key                           | Default                              | Description                                                        |
+| ----------------------------- | ------------------------------------ | ------------------------------------------------------------------ |
+| `enabled`                     | `true`                               | Master switch for the security engine                              |
+| `scanners.*`                  | all on except `dast`                 | Enable SAST, dependencies, secrets, configuration, API, auth, DAST |
+| `severity.failOn`             | `"high"`                             | CI gate for `kuwasafe security`                                    |
+| `dependencies.online`         | `true`                               | Query OSV, npm registry deprecation and GitHub advisories          |
+| `dependencies.sources`        | osv, npm-registry, github-advisories | Advisory sources; package names/versions only                      |
+| `integrations.autoDetect`     | `true`                               | Run Semgrep/Gitleaks/ZAP when those binaries are already on PATH   |
+| `dast.enabled`                | `false`                              | Authorized dynamic checks; never implied                           |
+| `ai.enabled`                  | `false`                              | Optional explanations; remote snippets require `includeSnippets`   |
+| `remediation.requireApproval` | `true`                               | Fixes never apply without `--yes`                                  |
+
 ## Precedence
 
 Command-line options override the config file, which overrides defaults. Paths in the configuration must

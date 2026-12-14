@@ -1,0 +1,16 @@
+{
+  "name": "@kuwasafe/security-ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional AI explanations of findings (opt-in, redacted, never auto-applied)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/generator": "*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@kuwasafe/security-compliance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OWASP Top 10, OWASP API Top 10, CWE and CVSS data and mapping",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/security-core": "*"
+  }
+}

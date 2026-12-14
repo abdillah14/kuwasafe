@@ -29,6 +29,7 @@ npm run validate:fast   # typecheck + lint + format check + unit/integration tes
 | `packages/mocking`     | Runner-neutral mocking helpers                                           |
 | `packages/adapter-*`   | One package per framework (detection, scaffolding, generation, helpers)  |
 | `packages/cli`         | Commander program and command implementations                            |
+| `packages/security-*`  | Security Intelligence Engine (private; bundled into `kuwasafe-js`)       |
 | `packages/kuwasafe-js` | The published package: bundles all of the above with tsup                |
 | `examples/*`           | Real projects used by the end-to-end suite                               |
 | `tests/`               | Cross-package integration tests and helpers                              |

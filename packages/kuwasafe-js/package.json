@@ -1,6 +1,6 @@
 {
   "name": "kuwasafe-js",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Universal JavaScript and TypeScript testing toolkit: framework detection, test runner orchestration, test generation, coverage and reporting for React, Vue, Next.js, NestJS, Express and Node.js.",
   "keywords": [
     "testing",
@@ -239,6 +239,22 @@
     "@kuwasafe/generator": "*",
     "@kuwasafe/mocking": "*",
     "@kuwasafe/reporter": "*",
-    "@kuwasafe/runner": "*"
+    "@kuwasafe/runner": "*",
+    "@kuwasafe/security-ai": "*",
+    "@kuwasafe/security-api": "*",
+    "@kuwasafe/security-auth": "*",
+    "@kuwasafe/security-compliance": "*",
+    "@kuwasafe/security-config": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-dast": "*",
+    "@kuwasafe/security-dependencies": "*",
+    "@kuwasafe/security-fixes": "*",
+    "@kuwasafe/security-headers": "*",
+    "@kuwasafe/security-integrations": "*",
+    "@kuwasafe/security-report": "*",
+    "@kuwasafe/security-rules": "*",
+    "@kuwasafe/security-sast": "*",
+    "@kuwasafe/security-scanner": "*",
+    "@kuwasafe/security-secrets": "*"
   }
 }

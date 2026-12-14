@@ -1,0 +1,24 @@
+{
+  "name": "@kuwasafe/security-scanner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scanner coordination, profiles, deduplication and the scan pipeline",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/config": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-rules": "*",
+    "@kuwasafe/security-secrets": "*",
+    "@kuwasafe/security-dependencies": "*",
+    "@kuwasafe/security-config": "*",
+    "@kuwasafe/security-sast": "*",
+    "@kuwasafe/security-api": "*",
+    "@kuwasafe/security-auth": "*",
+    "@kuwasafe/security-dast": "*",
+    "@kuwasafe/security-integrations": "*"
+  }
+}

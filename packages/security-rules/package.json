@@ -1,0 +1,23 @@
+{
+  "name": "@kuwasafe/security-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rule catalog, rule configuration and validation",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-secrets": "*",
+    "@kuwasafe/security-dependencies": "*",
+    "@kuwasafe/security-config": "*",
+    "@kuwasafe/security-headers": "*",
+    "@kuwasafe/security-sast": "*",
+    "@kuwasafe/security-api": "*",
+    "@kuwasafe/security-auth": "*",
+    "@kuwasafe/security-dast": "*",
+    "@kuwasafe/security-integrations": "*",
+    "@kuwasafe/config": "*"
+  }
+}

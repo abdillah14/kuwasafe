@@ -30,6 +30,30 @@ export type {
 } from '@kuwasafe/core';
 export type { CliContext } from '@kuwasafe/cli';
 export type { LoadedConfig } from '@kuwasafe/config';
+export type { SecurityConfig } from '@kuwasafe/config';
+export type { Finding, ScanResult, RuleMeta } from '@kuwasafe/security-core';
+
+/** Runs the Security Intelligence Engine against a project. Does not modify source files. */
+export async function scanSecurity(
+  options: ProgrammaticOptions & { offline?: boolean } = {},
+): Promise<import('@kuwasafe/security-core').ScanResult> {
+  const [{ runSecurityScan }, { loadConfig: load }, { nodeFs, runCommand }] = await Promise.all([
+    import('@kuwasafe/security-scanner'),
+    import('@kuwasafe/config'),
+    import('@kuwasafe/core'),
+  ]);
+  const cwd = options.cwd ?? process.cwd();
+  const loaded = await load(cwd);
+  return runSecurityScan({
+    rootDir: cwd,
+    fs: nodeFs,
+    exec: runCommand,
+    config: loaded.config.security,
+    env: process.env,
+    profile: 'all',
+    options: options.offline ? { online: false } : {},
+  });
+}
 
 /** Version of this kuwasafe JS installation. */
 export const VERSION: string =

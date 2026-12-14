@@ -1,0 +1,13 @@
+{
+  "name": "@kuwasafe/security-headers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HTTP security header and cookie analysis",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/security-core": "*"
+  }
+}

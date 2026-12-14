@@ -4,6 +4,31 @@ All notable changes to `kuwasafe-js` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Broader Security Intelligence Engine coverage: NoSQL/LDAP/template injection, DOM XSS, unsafe
+  deserialization, file-upload limits, password handling, sensitive logs, unbounded bodies, client-exposed
+  secrets, API mass-assignment and IDOR heuristics, NestJS guard checks, CSRF/helmet hygiene, database URL
+  secrets, yarn/pnpm lockfile parsing, unpinned dependency ranges, CORS credential checks, live CORS header
+  checks, a richer HTML security dashboard with trend history, `security scan --all`, `security explain`
+  (optional AI), and verified auto-fix with test rollback for a small set of mechanical patches.
+- Stronger follow-up: interprocedural/cross-file and workspace taint, AST API/auth/CSRF/IDOR checks, robust
+  yarn/pnpm lockfile parsers, OSV malware (`MAL-…`) plus npm deprecation and GitHub Advisory Database
+  lookups, parameterized SQL auto-fix when the driver dialect is known, package-manager dependency upgrades
+  that refresh lockfiles, CORS/open-redirect/cache DAST canaries (still GET/HEAD only), optional
+  Semgrep/Gitleaks/ZAP auto-detect, and a Security section inside the test HTML dashboard.
+
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Security Intelligence Engine (`kuwasafe security`): SAST, secrets, dependencies (OSV / npm audit),
+  configuration, API/auth heuristics, authorized DAST (off by default), optional Semgrep/Gitleaks/ZAP import,
+  SARIF/HTML/JSON/JUnit reports, suppressions/baseline, CI `--fail-on`, limited approved auto-fix, optional AI
+  explanations. Bundled in `kuwasafe-js`. See [docs/security.md](docs/security.md).
+
 ## [0.2.0] - 2026-12-11
 
 Supports Node.js 18.19 and newer (0.1.0 required 22.12), adds smart test generation, the HTML dashboard and

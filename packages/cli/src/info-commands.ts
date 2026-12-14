@@ -20,6 +20,7 @@ import {
   writeReports,
 } from '@kuwasafe/reporter';
 import type { CliContext } from './context.js';
+import { loadSecurityDashboard } from './security-summary.js';
 import type { Session } from './session.js';
 
 // detect ------------------------------------------------------------------------------------------------
@@ -246,6 +247,12 @@ export async function runReportCommand(
   options: ReportCommandOptions = {},
 ): Promise<{ written: WriteResult[]; terminal?: string }> {
   const report = await loadLastReport(session.rootDir, ctx.fs);
+  const security = await loadSecurityDashboard(
+    ctx.fs,
+    session.rootDir,
+    session.config.security.reporting.output,
+  );
+  if (security) report.security = security;
   const configured = session.config.reporting.formats as ReportFormat[];
   const formats =
     options.formats ??

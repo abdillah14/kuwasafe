@@ -10,12 +10,20 @@ import {
 import {
   REPORT_FORMATS,
   RUNNER_IDS,
+  SECURITY_REPORT_FORMATS,
   type ReportFormat,
   type RunnerId,
   type KuwasafeUserConfig,
 } from '@kuwasafe/config';
 import { createCliContext, type CliContext } from './context.js';
 import { openSession, type GlobalOptions } from './session.js';
+
+const SECURITY_REPORT_FORMATS_HELP = SECURITY_REPORT_FORMATS.join(', ');
+
+function collect(value: string, previous: string[]): string[] {
+  previous.push(value);
+  return previous;
+}
 
 function toInt(min: number, max = Number.MAX_SAFE_INTEGER): (value: string) => number {
   return (value) => {
@@ -362,6 +370,195 @@ Docs: https://github.com/abdillah14/kuwasafe#readme`,
       if (result.terminal) ctx.out(result.terminal);
       for (const file of result.written) ctx.out(`${c.green('✔')} ${file.relPath}`);
     });
+
+  // security --------------------------------------------------------------------------------
+  const security = program
+    .command('security')
+    .description('scan the project for security weaknesses and known vulnerabilities')
+    .option('--json', 'print machine-readable output')
+    .option('--quiet', 'suppress the terminal report')
+    .option('--verbose', 'verbose scanner progress')
+    .option('--changed', 'only scan files changed according to git')
+    .option('--online', 'allow online dependency lookups')
+    .option('--offline', 'skip online dependency lookups')
+    .option('--ci', 'non-interactive CI mode')
+    .option('--yes', 'confirm destructive security actions (baseline write, auto-fix)')
+    .option('--dry-run', 'show fix patches without writing files')
+    .option('--baseline', 'apply the baseline file when scanning')
+    .option('--write-baseline', 'write current findings to the baseline file (requires --yes)')
+    .option(
+      '--fail-on <severity>',
+      'fail when findings reach this severity (critical|high|medium|low)',
+    )
+    .option('--severity <severity>', 'only show findings at or above this severity')
+    .option('-f, --format <formats>', `comma-separated formats (${SECURITY_REPORT_FORMATS_HELP})`)
+    .option('-o, --output <dir>', 'security report directory (inside the project)')
+    .option('--include <glob>', 'only scan matching paths (repeatable)', collect, [])
+    .option('--exclude <glob>', 'exclude matching paths (repeatable)', collect, [])
+    .option(
+      '--approve-remote <host>',
+      'authorize DAST against a remote host (repeatable)',
+      collect,
+      [],
+    )
+    .option('--rule <id>', 'limit fix/scan helpers to one rule or finding id')
+    .option('--all', 'enable every non-DAST scanner for this run')
+    .action(async (_options: unknown, command: Command) => {
+      await runSecurityAction(command, 'all');
+    });
+
+  for (const profile of [
+    'scan',
+    'sast',
+    'dependencies',
+    'secrets',
+    'config',
+    'api',
+    'auth',
+    'dast',
+  ] as const) {
+    security
+      .command(profile)
+      .description(
+        profile === 'scan'
+          ? 'run the configured security scanners'
+          : `run the ${profile} security scanner`,
+      )
+      .action(async (_options: unknown, command: Command) => {
+        const mapped =
+          profile === 'scan' ? 'all' : profile === 'config' ? 'configuration' : profile;
+        await runSecurityAction(command.parent ?? command, mapped);
+      });
+  }
+  security
+    .command('rules')
+    .description('list security rules')
+    .option('--json', 'print machine-readable output')
+    .option('--scanner <id>', 'only rules for one scanner')
+    .action(async (_options: unknown, command: Command) => {
+      const options = command.optsWithGlobals() as Record<string, unknown>;
+      const { runSecurityRulesCommand } = await import('./security-command.js');
+      const result = await runSecurityRulesCommand({
+        json: Boolean(options['json']),
+        ...(options['scanner'] ? { scanner: String(options['scanner']) } : {}),
+      });
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+  security
+    .command('report')
+    .description('re-render reports from the last security scan')
+    .action(async (_options: unknown, command: Command) => {
+      const options = securityOpts(command);
+      const { runSecurityReportCommand } = await import('./security-command.js');
+      const session = await sessionFor(command);
+      const result = await runSecurityReportCommand(ctx, session, options);
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+  security
+    .command('fix')
+    .description('explain findings and preview or apply supported auto-fixes')
+    .action(async (_options: unknown, command: Command) => {
+      const options = securityOpts(command);
+      const { runSecurityFixCommand } = await import('./security-command.js');
+      const session = await sessionFor(command);
+      const result = await runSecurityFixCommand(ctx, session, options);
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+  security
+    .command('verify')
+    .description('re-run a security scan to check whether findings remain')
+    .action(async (_options: unknown, command: Command) => {
+      await runSecurityAction(command.parent ?? command, 'all');
+    });
+  security
+    .command('baseline')
+    .description('write current findings to the baseline file (requires --yes)')
+    .action(async (_options: unknown, command: Command) => {
+      const options = securityOpts(command);
+      options.writeBaseline = true;
+      const { runSecurityCommand } = await import('./security-command.js');
+      const session = await sessionFor(command);
+      const result = await runSecurityCommand(ctx, session, options);
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+  security
+    .command('explain')
+    .description('optional AI explanations for the last scan (disabled unless security.ai.enabled)')
+    .action(async (_options: unknown, command: Command) => {
+      const options = securityOpts(command);
+      const { runSecurityExplainCommand } = await import('./security-command.js');
+      const session = await sessionFor(command);
+      const result = await runSecurityExplainCommand(ctx, session, options);
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+  security
+    .command('doctor')
+    .description('check the security configuration')
+    .action(async (_options: unknown, command: Command) => {
+      const { runSecurityDoctorCommand } = await import('./security-command.js');
+      const session = await sessionFor(command);
+      const result = await runSecurityDoctorCommand(ctx, session);
+      for (const line of result.lines) ctx.out(line);
+      hooks.setExitCode(result.exitCode);
+    });
+
+  async function runSecurityAction(command: Command, profile: string): Promise<void> {
+    const options = securityOpts(command);
+    options.profile = profile as never;
+    const { runSecurityCommand } = await import('./security-command.js');
+    const session = await sessionFor(command);
+    const result = await runSecurityCommand(ctx, session, options);
+    for (const line of result.lines) ctx.out(line);
+    hooks.setExitCode(result.exitCode);
+  }
+
+  function securityOpts(command: Command): import('./security-command.js').SecurityCommandOptions {
+    const root = command.parent?.optsWithGlobals?.() ?? command.optsWithGlobals();
+    const options = { ...root, ...command.optsWithGlobals() } as CommonOptions &
+      Record<string, unknown>;
+    const formats =
+      typeof options['format'] === 'string'
+        ? String(options['format'])
+            .split(',')
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : Array.isArray(options['format'])
+          ? (options['format'] as string[])
+          : undefined;
+    return {
+      ...(options['json'] ? { json: true } : {}),
+      ...(options['quiet'] ? { quiet: true } : {}),
+      ...(options['verbose'] ? { verbose: true } : {}),
+      ...(options['changed'] ? { changed: true } : {}),
+      ...(options['online'] ? { online: true } : {}),
+      ...(options['offline'] ? { offline: true } : {}),
+      ...(options['ci'] ? { ci: true } : {}),
+      ...(options['yes'] ? { yes: true } : {}),
+      ...(options['dryRun'] ? { dryRun: true } : {}),
+      ...(options['baseline'] ? { baseline: true } : {}),
+      ...(options['writeBaseline'] ? { writeBaseline: true } : {}),
+      ...(options['failOn'] ? { failOn: String(options['failOn']) as never } : {}),
+      ...(options['severity'] ? { severity: String(options['severity']) as never } : {}),
+      ...(formats ? { formats: formats as never } : {}),
+      ...(options['output'] ? { output: String(options['output']) } : {}),
+      ...(Array.isArray(options['include']) && options['include'].length
+        ? { include: options['include'] as string[] }
+        : {}),
+      ...(Array.isArray(options['exclude']) && options['exclude'].length
+        ? { exclude: options['exclude'] as string[] }
+        : {}),
+      ...(Array.isArray(options['approveRemote']) && options['approveRemote'].length
+        ? { approveRemote: options['approveRemote'] as string[] }
+        : {}),
+      ...(options['rule'] ? { rule: String(options['rule']) } : {}),
+      ...(options['all'] ? { all: true } : {}),
+    };
+  }
 
   // flaky -----------------------------------------------------------------------------------
   program

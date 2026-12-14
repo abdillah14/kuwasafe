@@ -1,0 +1,16 @@
+{
+  "name": "@kuwasafe/security-dependencies",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency vulnerability scanning (lockfiles, OSV, npm audit)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-compliance": "*",
+    "semver": "^7.7.0"
+  }
+}

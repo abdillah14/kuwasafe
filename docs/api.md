@@ -18,10 +18,12 @@ import { defineConfig, run, detectProject, loadConfig, createRegistry, VERSION }
 | `loadConfig({ cwd?, configPath?, overrides? })` | Loads and validates the configuration. Rejects with a descriptive error for invalid input.                                                                                                                                                                                 |
 | `createRegistry()`                              | Returns an adapter registry containing the built-in adapters.                                                                                                                                                                                                              |
 | `VERSION`                                       | The installed version string.                                                                                                                                                                                                                                              |
+| `scanSecurity({ cwd?, offline? })`              | Runs the Security Intelligence Engine and returns a `ScanResult`. Reads files only; never applies fixes.                                                                                                                                                                   |
 
 Types: `KuwasafeConfig`, `KuwasafeUserConfig`, `RunnerId`, `KnownFramework`, `CoverageReporter`,
 `ReportFormat`, `FrameworkAdapter`, `AdapterContext`, `AdapterRegistry`, `DependencySpec`,
-`DetectionReport`, `FrameworkDetection`, `ModuleAnalysis`, `TestPlan`, `CliContext`, `LoadedConfig`.
+`DetectionReport`, `FrameworkDetection`, `ModuleAnalysis`, `TestPlan`, `CliContext`, `LoadedConfig`,
+`Finding`, `ScanResult`, `RuleMeta`, `SecurityConfig`.
 
 ```ts
 import { run } from 'kuwasafe-js';

@@ -1,0 +1,16 @@
+{
+  "name": "@kuwasafe/security-auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authentication, session and authorization analysis",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-sast": "*",
+    "typescript": "~5.9.3"
+  }
+}

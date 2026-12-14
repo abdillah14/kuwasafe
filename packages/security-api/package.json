@@ -1,0 +1,16 @@
+{
+  "name": "@kuwasafe/security-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API security analysis for Express, NestJS and Next.js routes",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kuwasafe/core": "*",
+    "@kuwasafe/security-core": "*",
+    "@kuwasafe/security-sast": "*",
+    "typescript": "~5.9.3"
+  }
+}
